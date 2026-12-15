@@ -1,0 +1,201 @@
+/** Короткие примеры кода для интерактивных элементов игры. */
+const SNIPPETS = {
+  startGame: `function startGame() {
+  app.sound.unlock();
+  app.game.mode = "playing";
+  resetFishing();
+  app.ui.title.hidden = true;
+  app.requestInterfaceUpdate(true);
+}`,
+  doAction: `function doAction() {
+  if (app.game.mode !== "playing") return;
+  if (app.game.phase === "idle") app.game.phase = "charging";
+  else if (app.game.phase === "charging") {
+    app.game.accuracy = Math.round(app.game.meter);
+    app.game.phase = "casting";
+  } else if (app.game.phase === "bite") {
+    app.game.phase = "reeling";
+    app.game.fish = createFish(app.game.depth);
+  }
+}`,
+  updateInterface: `function updateInterface(force = false) {
+  if (!force && app.game.uiTimer > 0) return;
+  app.ui.score.textContent = formatNumber(app.save.score);
+  app.ui.coins.textContent = formatNumber(app.save.coins);
+  app.ui.caught.textContent = formatNumber(app.save.totalCaught);
+  app.ui.weather.textContent = currentWeather().name;
+}`,
+  render: `function render() {
+  drawBackground();
+  drawWeather();
+  drawAmbientLife();
+  drawBoat();
+  drawLineAndHook();
+  drawGameplayUI();
+}`,
+  openJournal: `function openJournal() {
+  const entries = FISH.map((fish) => {
+    const unlocked = app.save.discovered.includes(fish.id);
+    // Создание HTML-карточки и портрета рыбы
+  }).join("");
+  paintJournalPortraits();
+}`,
+  openShop: `function openShop() {
+  const returnMode = app.game.mode;
+  app.game.mode = "modal";
+  renderShop(returnMode);
+}`,
+  buyUpgrade: `function buyUpgrade(id) {
+  const level = app.save.upgrades[id];
+  const cost = upgradeCost(upgrade, level);
+  app.save.coins -= cost;
+  app.save.upgrades[id]++;
+  persist();
+}`,
+  selectLocation: `function selectLocation(index) {
+  const location = LOCATIONS[index];
+  app.save.coins -= location.cost;
+  app.save.unlocked[index] = true;
+  app.save.location = index;
+  setWeather("clear", false);
+  persist();
+}`,
+  currentWeather: `function currentWeather() {
+  return weatherFor(app.save.location, app.game.weatherId);
+}
+
+// Бонус активной погоды:
+weather.fish.includes(fish.id) ? 5 : 1;`,
+  landFish: `function landFish() {
+  const fish = app.game.fish;
+  app.save.score += fish.points;
+  app.save.coins += coins;
+  app.save.totalCaught++;
+  app.save.records[fish.id] = record;
+  app.save.lastCatch = { ...fish, coins };
+  persist();
+}`,
+  toggleSound: `function toggleSound() {
+  app.sound.enabled = !app.sound.enabled;
+  app.save.sound = app.sound.enabled;
+  persist();
+  app.requestInterfaceUpdate(true);
+}`,
+  openPause: `function openPause() {
+  if (app.game.mode !== "playing") return;
+  app.game.mode = "paused";
+  app.game.inputHeld = false;
+  // Открытие модального окна паузы
+}`,
+  openRestart: `function openRestart() {
+  app.game.mode = "modal";
+  app.game.inputHeld = false;
+  // Открытие подтверждения удаления прогресса
+}`,
+  openModal: `function openModal(html, kind, returnMode) {
+  app.game.returnMode = returnMode;
+  app.ui.modal.innerHTML = html;
+  app.ui.modal.dataset.kind = kind;
+  app.ui.modalBackdrop.hidden = false;
+}`
+};
+
+/** Файлы-источники функций, показываемые вместе с фрагментами кода. */
+const SOURCES = {
+  startGame: "src/game/game-flow.js",
+  doAction: "src/game/game-flow.js",
+  updateInterface: "src/game/interface.js",
+  render: "src/render/index.js",
+  openJournal: "src/ui/journal.js",
+  openShop: "src/ui/shop.js",
+  buyUpgrade: "src/ui/shop.js",
+  selectLocation: "src/game/locations.js",
+  currentWeather: "src/game/weather.js",
+  landFish: "src/game/game-flow.js",
+  toggleSound: "src/ui/input.js",
+  openPause: "src/ui/menus.js",
+  openRestart: "src/ui/menus.js",
+  openModal: "src/ui/modal.js"
+};
+
+/**
+ * Включает инспектор кода: подсказка появляется только при зажатом Shift.
+ */
+export function initCodeInspector() {
+  const panel = document.createElement("aside");
+  panel.id = "codeInspector";
+  panel.setAttribute("aria-live", "polite");
+  panel.innerHTML = "<strong></strong><span class=\"source\"></span><pre><code></code></pre>";
+  document.body.append(panel);
+
+  const title = panel.querySelector("strong");
+  const source = panel.querySelector(".source");
+  const code = panel.querySelector("code");
+  let hovered = null;
+  let shiftHeld = false;
+
+  /**
+   * Размещает панель рядом с курсором, не выходя за пределы экрана.
+   * @param {{ clientX: number, clientY: number }} event Событие указателя или заменяющий объект.
+   */
+  function positionPanel(event) {
+    const width = Math.min(470, window.innerWidth - 24);
+    const left = Math.min(event.clientX + 16, window.innerWidth - width - 12);
+    const top = Math.min(event.clientY + 18, window.innerHeight - panel.offsetHeight - 12);
+    panel.style.left = `${Math.max(12, left)}px`;
+    panel.style.top = `${Math.max(12, top)}px`;
+  }
+
+  /**
+   * Показывает функцию элемента или его HTML-разметку вместе с файлом-источником.
+   * @param {Element|null} element Элемент под курсором.
+   * @param {{ clientX: number, clientY: number }} event Позиция для размещения панели.
+   */
+  function showCode(element, event) {
+    if (!element || element === panel || panel.contains(element)) return;
+    const owner = element.closest("[data-code]");
+    const functionName = owner?.dataset.code;
+    const sourceFile = SOURCES[functionName] || "index.html";
+    title.textContent = functionName
+      ? `${element.tagName.toLowerCase()} → ${functionName}()`
+      : `${element.tagName.toLowerCase()} → HTML-элемент`;
+    source.textContent = `Файл: ${sourceFile}`;
+    code.textContent = functionName
+      ? `// ${sourceFile}\n${SNIPPETS[functionName] || `Обработчик: ${functionName}()`}`
+      : element.cloneNode(false).outerHTML;
+    panel.classList.add("visible");
+    positionPanel(event);
+  }
+
+  /** Запоминает элемент под курсором и обновляет подсказку при активном Shift. */
+  document.addEventListener("pointerover", (event) => {
+    hovered = event.target instanceof Element ? event.target : null;
+    if (shiftHeld) showCode(hovered, event);
+  });
+
+  /** Обновляет подсказку при движении курсора с зажатым Shift. */
+  document.addEventListener("pointermove", (event) => {
+    hovered = event.target instanceof Element ? event.target : null;
+    if (shiftHeld) showCode(hovered, event);
+  });
+
+  /** Начинает показ подсказки, если Shift был нажат уже над элементом. */
+  window.addEventListener("keydown", (event) => {
+    if (event.key !== "Shift") return;
+    shiftHeld = true;
+    if (hovered) showCode(hovered, { clientX: innerWidth / 2, clientY: innerHeight / 2 });
+  });
+
+  /** Скрывает подсказку сразу после отпускания Shift. */
+  window.addEventListener("keyup", (event) => {
+    if (event.key !== "Shift") return;
+    shiftHeld = false;
+    panel.classList.remove("visible");
+  });
+
+  /** Скрывает подсказку при потере фокуса окном. */
+  window.addEventListener("blur", () => {
+    shiftHeld = false;
+    panel.classList.remove("visible");
+  });
+}

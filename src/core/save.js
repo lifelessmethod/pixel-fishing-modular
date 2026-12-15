@@ -1,0 +1,73 @@
+import { FISH, UPGRADES } from "../data.js";
+import { app } from "./context.js";
+import { STORAGE_KEY, VERSION } from "./constants.js";
+import { clamp } from "./utils.js";
+
+/**
+ * Создаёт новое пустое сохранение.
+ * @returns {object} Начальное состояние прогресса игрока.
+ */
+export function freshSave() {
+  return {
+    version: VERSION,
+    score: 0,
+    coins: 0,
+    totalCaught: 0,
+    bestWeight: 0,
+    unlocked: [true, false, false],
+    location: 0,
+    upgrades: { rod: 0, reel: 0, line: 0, lure: 0 },
+    discovered: [],
+    records: {},
+    lastCatch: null,
+    kingCaught: false,
+    sound: true
+  };
+}
+
+/**
+ * Загружает и проверяет сохранение из localStorage.
+ * Некорректные поля заменяются безопасными значениями.
+ * @returns {object} Проверенное состояние прогресса.
+ */
+export function loadSave() {
+  const clean = freshSave();
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!raw || raw.version !== VERSION) return clean;
+    for (const key of ["score", "coins", "totalCaught", "bestWeight"]) {
+      if (Number.isFinite(raw[key]) && raw[key] >= 0) clean[key] = raw[key];
+    }
+    clean.location = clamp(Number(raw.location) || 0, 0, 2);
+    clean.unlocked = clean.unlocked.map((value, index) => Boolean(raw.unlocked?.[index]) || index === 0);
+    if (!clean.unlocked[clean.location]) clean.location = 0;
+    for (const upgrade of UPGRADES) {
+      clean.upgrades[upgrade.id] = clamp(Math.floor(Number(raw.upgrades?.[upgrade.id]) || 0), 0, upgrade.max);
+    }
+    clean.kingCaught = Boolean(raw.kingCaught);
+    clean.sound = raw.sound !== false;
+    clean.discovered = Array.isArray(raw.discovered)
+      ? [...new Set(raw.discovered.filter((id) => FISH.some((fish) => fish.id === id)))]
+      : [];
+    clean.records = raw.records && typeof raw.records === "object" ? raw.records : {};
+    if (raw.lastCatch && typeof raw.lastCatch.name === "string") {
+      clean.lastCatch = raw.lastCatch;
+      if (!clean.discovered.includes(raw.lastCatch.id)) clean.discovered.push(raw.lastCatch.id);
+    }
+  } catch {
+    localStorage.removeItem(STORAGE_KEY);
+  }
+  return clean;
+}
+
+/**
+ * Сохраняет текущий прогресс игрока.
+ * Ошибка записи показывается как временное уведомление.
+ */
+export function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(app.save));
+  } catch {
+    app.showToast?.("Не удалось сохранить прогресс");
+  }
+}
