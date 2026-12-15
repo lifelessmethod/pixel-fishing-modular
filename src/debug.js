@@ -1,4 +1,4 @@
-import { FISH } from "./data.js";
+import { FISH, LOCATIONS } from "./data.js";
 import { app } from "./core/context.js";
 import { clamp } from "./core/utils.js";
 import { persist } from "./core/save.js";
@@ -40,7 +40,9 @@ function createProbe() {
     timeOfDay: currentTimeOfDay().id,
     discovered: [...app.save.discovered],
     records: { ...app.save.records },
-    particles: app.particles.reduce((sum, particle) => sum + (particle.active ? 1 : 0), 0)
+    particles: app.particles.reduce((sum, particle) => sum + (particle.active ? 1 : 0), 0),
+    locations: LOCATIONS.length,
+    fishCount: FISH.length
   };
 }
 

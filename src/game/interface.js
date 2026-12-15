@@ -82,17 +82,18 @@ export function updateInterface(force = false) {
   if (app.save.kingCaught) {
     app.ui.quest.innerHTML = "<strong>Король глубин пойман!</strong><br>Можно продолжать коллекцию и улучшать рекорды.";
     app.ui.questProgress.style.width = "100%";
-  } else if (!app.save.unlocked[1]) {
-    app.ui.quest.innerHTML = "Открой <strong>Коралловый риф</strong>: поймай 12 рыб и накопи 900 монет.";
-    app.ui.questProgress.style.width = `${Math.round((Math.min(1, app.save.totalCaught / 12) * 0.18 + Math.min(1, app.save.coins / 900) * 0.12) * 100)}%`;
-  } else if (!app.save.unlocked[2]) {
-    app.ui.quest.innerHTML = "Открой <strong>Северную бездну</strong>: поймай 35 рыб и накопи 3000 монет.";
-    app.ui.questProgress.style.width = `${Math.round(30 + Math.min(1, app.save.totalCaught / 35) * 20 + Math.min(1, app.save.coins / 3000) * 15)}%`;
-  } else if (app.save.upgrades.rod < 5) {
-    app.ui.quest.innerHTML = "Улучши <strong>удилище до 5 уровня</strong>: Король глубин живёт не выше 96 метров.";
-    app.ui.questProgress.style.width = `${65 + app.save.upgrades.rod * 5}%`;
   } else {
-    app.ui.quest.innerHTML = "Поймай <strong>Короля глубин</strong> от 96 м. Во время северного сияния его шанс заметно выше.";
-    app.ui.questProgress.style.width = "95%";
+    const nextIndex = LOCATIONS.findIndex((location, index) => !app.save.unlocked[index]);
+    if (nextIndex !== -1) {
+      const target = LOCATIONS[nextIndex];
+      app.ui.quest.innerHTML = `Открой <strong>${target.name}</strong>: поймай ${target.requiredCatch} рыб и накопи ${target.cost} монет.`;
+      app.ui.questProgress.style.width = `${Math.round((Math.min(1, app.save.totalCaught / target.requiredCatch) * 0.5 + Math.min(1, app.save.coins / target.cost) * 0.5) * 100)}%`;
+    } else if (app.save.upgrades.rod < 5) {
+      app.ui.quest.innerHTML = "Улучши <strong>удилище до 5 уровня</strong>: Король глубин живёт не выше 96 метров.";
+      app.ui.questProgress.style.width = `${65 + app.save.upgrades.rod * 5}%`;
+    } else {
+      app.ui.quest.innerHTML = "Поймай <strong>Короля глубин</strong> от 96 м. Во время северного сияния его шанс заметно выше.";
+      app.ui.questProgress.style.width = "95%";
+    }
   }
 }

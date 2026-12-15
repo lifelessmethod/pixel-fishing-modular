@@ -1,4 +1,4 @@
-import { FISH, UPGRADES } from "../data.js";
+import { FISH, LOCATIONS, UPGRADES } from "../data.js";
 import { app } from "./context.js";
 import { STORAGE_KEY, VERSION } from "./constants.js";
 import { clamp } from "./utils.js";
@@ -14,7 +14,7 @@ export function freshSave() {
     coins: 0,
     totalCaught: 0,
     bestWeight: 0,
-    unlocked: [true, false, false],
+    unlocked: LOCATIONS.map((location, index) => index === 0),
     location: 0,
     upgrades: Object.fromEntries(UPGRADES.map((upgrade) => [upgrade.id, 0])),
     discovered: [],
@@ -39,8 +39,8 @@ export function loadSave() {
     for (const key of ["score", "coins", "totalCaught", "bestWeight"]) {
       if (Number.isFinite(raw[key]) && raw[key] >= 0) clean[key] = raw[key];
     }
-    clean.location = clamp(Number(raw.location) || 0, 0, 2);
-    clean.unlocked = clean.unlocked.map((value, index) => Boolean(raw.unlocked?.[index]) || index === 0);
+    clean.location = clamp(Number(raw.location) || 0, 0, LOCATIONS.length - 1);
+    clean.unlocked = LOCATIONS.map((location, index) => Boolean(raw.unlocked?.[index]) || index === 0);
     if (!clean.unlocked[clean.location]) clean.location = 0;
     for (const upgrade of UPGRADES) {
       clean.upgrades[upgrade.id] = clamp(Math.floor(Number(raw.upgrades?.[upgrade.id]) || 0), 0, upgrade.max);

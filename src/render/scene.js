@@ -1,6 +1,7 @@
 import { app } from "../core/context.js";
 import { rect } from "./base.js";
 import { getTimeLighting, mixHexColors } from "./lighting.js";
+import { drawExtraFloor, drawExtraGlow, drawExtraLandscape } from "./locations-extra.js";
 
 /**
  * Рисует небо, воду, освещение и декорации активной локации.
@@ -22,6 +23,7 @@ export function drawBackground() {
     app.ctx.globalAlpha = 1;
   }
   if (app.save.location === 2) drawAbyssGlow(lighting);
+  else if (app.save.location >= 3) drawExtraGlow(lighting);
 }
 
 /**
@@ -90,6 +92,7 @@ function drawClouds(lighting) {
 function drawDistantLandscape(lighting) {
   if (app.save.location === 1) drawReefLandscape(lighting);
   else if (app.save.location === 2) drawAbyssLandscape(lighting);
+  else if (app.save.location >= 3) drawExtraLandscape(lighting);
   else drawBayLandscape(lighting);
 }
 
@@ -223,6 +226,8 @@ function drawLocationFloor(lighting) {
   } else if (app.save.location === 2) {
     rect(0, 249, 480, 21, "#07111f");
     drawAbyssRocks();
+  } else if (app.save.location >= 3) {
+    drawExtraFloor(lighting);
   } else {
     drawBayFloor(lighting);
   }
