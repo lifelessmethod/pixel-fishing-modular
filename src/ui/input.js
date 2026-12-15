@@ -6,7 +6,7 @@ import { selectLocation } from "../game/locations.js";
 import { closeModal } from "./modal.js";
 import { openJournal } from "./journal.js";
 import { openPause, openRestart, confirmRestart } from "./menus.js";
-import { openShop, renderShop, buyUpgrade, sellFish, sellAllHold } from "./shop.js";
+import { openShop, renderShop, buyUpgrade, sellFish, sellAllHold, openPerks, renderPerks, buyPerk } from "./shop.js";
 
 /**
  * Переключает звук и сохраняет выбранное состояние.
@@ -55,7 +55,7 @@ export function bindInput() {
         closeModal(false);
       } else if (
         app.game.mode === "modal" &&
-        ["shop", "journal", "restart"].includes(app.ui.modal.dataset.kind)
+        ["shop", "journal", "restart", "perks"].includes(app.ui.modal.dataset.kind)
       ) {
         closeModal();
       }
@@ -89,6 +89,7 @@ export function bindInput() {
     const button = event.target.closest("button");
     if (!button) return;
     if (button.dataset.upgrade) buyUpgrade(button.dataset.upgrade);
+    if (button.dataset.perk) buyPerk(button.dataset.perk);
     if (button.dataset.sell !== undefined) sellFish(Number(button.dataset.sell));
     if (button.hasAttribute("data-sellall")) sellAllHold();
     if (button.hasAttribute("data-close")) {
@@ -102,6 +103,10 @@ export function bindInput() {
     if (button.hasAttribute("data-shop")) {
       app.game.mode = "modal";
       renderShop("playing");
+    }
+    if (button.hasAttribute("data-perks-open")) {
+      app.game.mode = "modal";
+      renderPerks("playing");
     }
     if (button.hasAttribute("data-restart")) {
       app.game.mode = "playing";
@@ -127,7 +132,7 @@ export function bindInput() {
   function handleBackdropClick(event) {
     if (
       event.target === app.ui.modalBackdrop &&
-      ["shop", "journal", "restart"].includes(app.ui.modal.dataset.kind)
+      ["shop", "journal", "restart", "perks"].includes(app.ui.modal.dataset.kind)
     ) {
       closeModal();
     }
@@ -145,6 +150,7 @@ export function bindInput() {
 
   document.querySelector("#journalButton").addEventListener("click", openJournal);
   document.querySelector("#shopButton").addEventListener("click", openShop);
+  document.querySelector("#perksButton").addEventListener("click", openPerks);
   document.querySelector("#soundButton").addEventListener("click", toggleSound);
   document.querySelector("#pauseButton").addEventListener("click", openPause);
   document.querySelector("#restartButton").addEventListener("click", openRestart);

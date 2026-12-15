@@ -1,4 +1,4 @@
-import { LOCATIONS, RARITIES } from "../data.js";
+import { LOCATIONS, RARITIES, xpForNext } from "../data.js";
 import { app } from "../core/context.js";
 import { formatNumber } from "../core/utils.js";
 import { currentWeather } from "./weather.js";
@@ -80,6 +80,12 @@ export function updateInterface(force = false) {
   const holdCount = app.save.hold.length;
   app.ui.holdBadge.hidden = holdCount === 0;
   app.ui.holdBadge.textContent = holdCount > 0 ? String(holdCount) : "";
+  app.ui.level.textContent = String(app.save.level);
+  const xpNeed = xpForNext(app.save.level);
+  app.ui.xp.textContent = `${formatNumber(app.save.xp)}/${formatNumber(xpNeed)}`;
+  app.ui.xpFill.style.width = `${Math.min(100, Math.round((app.save.xp / xpNeed) * 100))}%`;
+  app.ui.perkBadge.hidden = app.save.perkPoints === 0;
+  app.ui.perkBadge.textContent = app.save.perkPoints > 0 ? String(app.save.perkPoints) : "";
   app.ui.sound.textContent = app.sound.enabled ? "ЗВУК: ДА" : "ЗВУК: НЕТ";
   app.ui.sound.setAttribute("aria-pressed", String(app.sound.enabled));
   app.ui.phase.textContent = app.game.phase === "reeling" && app.game.fight

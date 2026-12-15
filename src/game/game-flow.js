@@ -5,6 +5,7 @@ import { setHasSave } from "../core/state.js";
 import { showToast, spawnParticles, resetFishing } from "./feedback.js";
 import { closeModal } from "../ui/modal.js";
 import { maxDepth, createFish } from "./fish.js";
+import { gainXp } from "./experience.js";
 import { openVictory } from "../ui/menus.js";
 
 /**
@@ -127,6 +128,7 @@ export function registerCatch(fish, quiet = false) {
   app.save.bestWeight = Math.max(app.save.bestWeight, fish.weight);
   app.save.lastCatch = { ...fish, price };
   if (fish.legendary) app.save.kingCaught = true;
+  gainXp(fish);
   if (quiet) return;
   app.game.phase = "caught";
   app.game.catchTime = 2.6;

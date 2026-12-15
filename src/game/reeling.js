@@ -19,11 +19,12 @@ export function checkFishSize(fish, upgrades) {
   const capacity = 18 + upgrades.rod * 12;
   const overload = Math.max(0, fish.weight - capacity);
   const heavy = overload > 0;
-  const zoneH = clamp((0.3 + upgrades.reel * 0.018 - fish.difficulty * 0.025) * (1 - size * 0.25), 0.16, 0.52);
+  const grip = 1 + app.save.perks.grip * 0.05;
+  const zoneH = clamp((0.3 + upgrades.reel * 0.018 - fish.difficulty * 0.025) * (1 - size * 0.25) * grip, 0.16, 0.52);
   const power = (0.3 + fish.difficulty * 0.17) * (0.55 + size * 0.9) * (1 + Math.min(0.8, overload * 0.04));
   const gravity = (0.32 + fish.difficulty * 0.1) * (0.8 + size * 0.5);
   const fill = (0.15 + upgrades.hook * 0.014) * (1 - Math.min(0.5, overload * 0.03));
-  const decay = Math.max(0.03, 0.1 - upgrades.line * 0.009) * (1 + size * 0.6);
+  const decay = Math.max(0.03, 0.1 - upgrades.line * 0.009) * (1 + size * 0.6) * (1 - app.save.perks.endurance * 0.05);
   return { size, overload, zoneH, power, gravity, fill, decay, heavy };
 }
 

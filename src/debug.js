@@ -1,4 +1,4 @@
-import { FISH, LOCATIONS } from "./data.js";
+import { FISH, LOCATIONS, xpForNext } from "./data.js";
 import { app } from "./core/context.js";
 import { clamp } from "./core/utils.js";
 import { persist } from "./core/save.js";
@@ -44,7 +44,11 @@ function createProbe() {
     locations: LOCATIONS.length,
     fishCount: FISH.length,
     tool: app.save.tool,
-    netTimer: Math.round(app.game.netTimer * 10) / 10
+    netTimer: Math.round(app.game.netTimer * 10) / 10,
+    level: app.save.level,
+    xp: app.save.xp,
+    perkPoints: app.save.perkPoints,
+    perks: { ...app.save.perks }
   };
 }
 
@@ -123,6 +127,18 @@ export function createDebugHooks() {
     setNetLevel(level) {
       app.save.upgrades.net = clamp(Math.floor(level), 0, 7);
       if (app.save.upgrades.net < 1) app.save.tool = "rod";
+      persist();
+      app.requestInterfaceUpdate(true);
+    },
+    /** Начисляет опыт напрямую (для проверки уровней и перков). */
+    addXp(value) {
+      const s = app.save;
+      s.xp += Math.max(0, Math.floor(value));
+      while (s.xp >= xpForNext(s.level)) {
+        s.xp -= xpForNext(s.level);
+        s.level++;
+        s.perkPoints++;
+      }
       persist();
       app.requestInterfaceUpdate(true);
     },

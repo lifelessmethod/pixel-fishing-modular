@@ -1,4 +1,5 @@
-import { UPGRADES, upgradeCost, RARITIES } from "../data.js";
+import { UPGRADES, upgradeCost, RARITIES, PERKS, xpForNext } from "../data.js";
+import { spendPerk } from "../game/experience.js";
 import { app } from "../core/context.js";
 import { formatNumber } from "../core/utils.js";
 import { persist } from "../core/save.js";
@@ -39,6 +40,41 @@ export function renderShop(returnMode = app.game.returnMode) {
     "shop",
     returnMode
   );
+}
+
+/**
+ * Открывает дерево перков рыбака.
+ */
+export function openPerks() {
+  if (app.game.mode === "victory") return;
+  const returnMode = app.game.mode;
+  app.game.mode = "modal";
+  renderPerks(returnMode);
+}
+
+/**
+ * Перерисовывает окно дерева перков: уровень, опыт и ветки навыков.
+ * @param {string} [returnMode=app.game.returnMode] Режим игры после закрытия окна.
+ */
+export function renderPerks(returnMode = app.game.returnMode) {
+  const rows = PERKS.map((perk) => {
+    const level = app.save.perks[perk.id];
+    const maxed = level >= perk.max;
+    return `<div class="upgrade" data-code="spendPerk"><div><h3>${perk.name}</h3><p>${perk.description}</p><div class="upgrade-level">Уровень ${level}/${perk.max}</div></div><button type="button" data-perk="${perk.id}" ${maxed || app.save.perkPoints < 1 ? "disabled" : ""}>${maxed ? "МАКСИМУМ" : "+1 УРОВЕНЬ"}</button></div>`;
+  }).join("");
+  openModal(
+    `<h2 id="modalTitle">Дерево перков</h2><p>Уровень рыбака: <strong>${app.save.level}</strong> · Опыт: ${formatNumber(app.save.xp)}/${formatNumber(xpForNext(app.save.level))} · Доступно очков: <strong>${app.save.perkPoints}</strong>.</p><div class="upgrade-list">${rows}</div><div class="modal-actions"><button class="primary" type="button" data-close>НАЗАД К РЫБАЛКЕ</button></div>`,
+    "perks",
+    returnMode
+  );
+}
+
+/**
+ * Вкладывает очко перка по нажатой кнопке и перерисовывает окно.
+ * @param {string} perkId Идентификатор ветки перка.
+ */
+export function buyPerk(perkId) {
+  if (spendPerk(perkId)) renderPerks(app.game.returnMode);
 }
 
 /**

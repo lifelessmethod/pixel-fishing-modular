@@ -39,6 +39,10 @@ h1{font-size:clamp(18px,3vw,27px);line-height:1;letter-spacing:.06em;text-transf
 .stat{padding:9px 12px;border-right:2px solid var(--line);min-width:0}
 .stat:last-child{border-right:0}
 .stat-label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.stat-xp{display:flex;flex-direction:column;gap:3px}
+.xp-track{display:block;height:4px;background:var(--ink-3);border:1px solid var(--line)}
+.xp-fill{display:block;height:100%;background:var(--accent);width:0%}
+#perkBadge{color:var(--ink-0);background:var(--accent);border-radius:2px;padding:0 4px;margin-left:4px;font-size:9px}
 .stat-value{display:block;color:var(--gold);font-size:clamp(15px,2.4vw,21px);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .game-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
 .screen-column{min-width:0}
@@ -133,6 +137,7 @@ kbd{font:inherit;color:var(--paper);border:1px solid var(--line);padding:1px 5px
   <div class="top-actions">
     <button class="small" id="journalButton" type="button" data-code="openJournal">ЖУРНАЛ</button>
     <button class="small" id="shopButton" type="button" data-code="openShop">МАГАЗИН<span id="holdBadge" hidden></span></button>
+    <button class="small" id="perksButton" type="button" data-code="openPerks">ПЕРКИ<span id="perkBadge" hidden></span></button>
     <button class="small" id="soundButton" type="button" aria-pressed="false" data-code="toggleSound">ЗВУК: ДА</button>
     <button class="small" id="pauseButton" type="button" data-code="openPause">ПАУЗА</button>
     <button class="small danger" id="restartButton" type="button" data-code="openRestart">ПЕРЕЗАПУСК</button>
@@ -145,6 +150,8 @@ kbd{font:inherit;color:var(--paper);border:1px solid var(--line);padding:1px 5px
   <div class="stat"><span class="stat-label">Погода</span><span class="stat-value" id="weatherValue">Ясно</span></div>
   <div class="stat" data-code="currentTimeOfDay"><span class="stat-label">Время</span><span class="stat-value" id="timeValue">08:15</span></div>
   <div class="stat"><span class="stat-label">Глубина</span><span class="stat-value" id="depthValue">—</span></div>
+  <div class="stat"><span class="stat-label">Уровень</span><span class="stat-value" id="levelValue">1</span></div>
+  <div class="stat"><span class="stat-label">Опыт</span><span class="stat-value stat-xp"><span id="xpValue">0</span><span class="xp-track"><span class="xp-fill" id="xpFill"></span></span></span></div>
 </section>
 <main class="game-layout">
   <section class="screen-column" aria-label="Игровое поле">

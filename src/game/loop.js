@@ -84,7 +84,7 @@ export function update(dt) {
     app.game.hookY = 86 + (app.game.depth / maxDepth()) * 145 * (t * t * (3 - 2 * t));
     if (t >= 1) {
       app.game.phase = "waiting";
-      app.game.waitTime = Math.max(0.75, 1.5 + random() * 1.8 - app.save.upgrades.lure * 0.16);
+      app.game.waitTime = Math.max(0.75, 1.5 + random() * 1.8 - app.save.upgrades.lure * 0.16 - app.save.perks.patience * 0.12);
       spawnParticles(app.game.hookX, 88, "#b7e4df", 9, true);
     }
   } else if (app.game.phase === "waiting") {

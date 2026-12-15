@@ -21,6 +21,10 @@ export function freshSave() {
     records: {},
     hold: [],
     tool: "rod",
+    xp: 0,
+    level: 1,
+    perkPoints: 0,
+    perks: Object.fromEntries(["grip", "luck", "patience", "endurance"].map((id) => [id, 0])),
     lastCatch: null,
     kingCaught: false,
     sound: true
@@ -47,6 +51,12 @@ export function loadSave() {
       clean.upgrades[upgrade.id] = clamp(Math.floor(Number(raw.upgrades?.[upgrade.id]) || 0), 0, upgrade.max);
     }
     clean.tool = raw.tool === "net" && clean.upgrades.net > 0 ? "net" : "rod";
+    clean.level = clamp(Math.floor(Number(raw.level) || 1), 1, 99);
+    clean.xp = Math.max(0, Math.floor(Number(raw.xp) || 0));
+    clean.perkPoints = Math.max(0, Math.floor(Number(raw.perkPoints) || 0));
+    for (const perkId of Object.keys(clean.perks)) {
+      clean.perks[perkId] = clamp(Math.floor(Number(raw.perks?.[perkId]) || 0), 0, 5);
+    }
     clean.kingCaught = Boolean(raw.kingCaught);
     clean.sound = raw.sound !== false;
     clean.discovered = Array.isArray(raw.discovered)

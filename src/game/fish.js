@@ -103,6 +103,7 @@ export function createFish(depth) {
   const weights = { common: 58, uncommon: 25, rare: 10, epic: 3.5, mythic: 0.9 };
   const weightFor = (fish) =>
     (weights[fish.rarity] + (fish.rarity === "common" ? 0 : app.save.upgrades.lure * 1.4)) *
+    (fish.rarity === "common" ? 1 : 1 + app.save.perks.luck * 0.15) *
     (weather.fish.includes(fish.id) ? 5 : 1);
   let total = 0;
   for (const fish of available) total += weightFor(fish);

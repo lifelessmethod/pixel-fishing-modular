@@ -40,6 +40,10 @@ export function initializeApp() {
     sound: $("#soundButton"),
     pause: $("#pauseButton"),
     holdBadge: $("#holdBadge"),
+    level: $("#levelValue"),
+    xp: $("#xpValue"),
+    xpFill: $("#xpFill"),
+    perkBadge: $("#perkBadge"),
     live: $("#liveStatus")
   };
 

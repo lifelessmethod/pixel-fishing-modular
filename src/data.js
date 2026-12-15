@@ -222,3 +222,21 @@ export const UPGRADES = [
 export function upgradeCost(upgrade, level) {
   return Math.round(upgrade.baseCost * (1 + level * 1.05));
 }
+
+/** Дерево перков рыбака: навыки, открываемые очками за уровни. */
+export const PERKS = [
+  { id: "grip", name: "Хватка", description: "Шире зона поимки на шкале вываживания (+5% за уровень)", max: 5 },
+  { id: "luck", name: "Везение", description: "Выше шанс редких и мифических видов (+15% за уровень)", max: 5 },
+  { id: "patience", name: "Терпение", description: "Рыба клюёт быстрее (−8% к ожиданию за уровень)", max: 5 },
+  { id: "endurance", name: "Выносливость", description: "Рыба медленнее сбивает прогресс (−5% за уровень)", max: 5 }
+];
+
+/**
+ * Считает опыт, нужный для перехода с текущего уровня на следующий.
+ * Кривая растёт линейно: первый уровень дешевле, дальше всего дороже.
+ * @param {number} level Текущий уровень рыбака.
+ * @returns {number} Опыт до следующего уровня.
+ */
+export function xpForNext(level) {
+  return 40 + (level - 1) * 45;
+}

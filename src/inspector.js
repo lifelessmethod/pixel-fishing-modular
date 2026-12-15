@@ -46,6 +46,12 @@ app.game.timeHours += dt * (24 / DAY_LENGTH_SECONDS);`,
   }).join("");
   paintJournalPortraits();
 }`,
+  openPerks: `function openPerks() {
+  if (app.game.mode === "victory") return;
+  const returnMode = app.game.mode;
+  app.game.mode = "modal";
+  renderPerks(returnMode);
+}`,
   openShop: `function openShop() {
   const returnMode = app.game.mode;
   app.game.mode = "modal";
@@ -84,6 +90,21 @@ app.game.timeHours += dt * (24 / DAY_LENGTH_SECONDS);`,
 
 // Бонус активной погоды:
 weather.fish.includes(fish.id) ? 5 : 1;`,
+  gainXp: `function gainXp(fish) {
+  const rarityBonus = { common: 1, uncommon: 1.2, ... }[fish.rarity] || 1;
+  app.save.xp += Math.max(1, Math.round(fish.points * 0.1 * rarityBonus));
+  while (app.save.xp >= xpForNext(app.save.level)) {
+    app.save.xp -= xpForNext(app.save.level);
+    app.save.level++;
+    app.save.perkPoints++;
+  }
+}`,
+  spendPerk: `function spendPerk(perkId) {
+  if (app.save.perkPoints < 1) return false;
+  app.save.perks[perkId]++;
+  app.save.perkPoints--;
+  persist();
+}`,
   toggleGear: `function toggleGear() {
   if (app.save.upgrades.net < 1) {
     showToast("Сеть ещё не куплена...");
@@ -162,6 +183,7 @@ const SOURCES = {
   render: "src/render/index.js",
   openJournal: "src/ui/journal.js",
   openShop: "src/ui/shop.js",
+  openPerks: "src/ui/shop.js",
   buyUpgrade: "src/ui/shop.js",
   sellFish: "src/ui/shop.js",
   sellAllHold: "src/ui/shop.js",
@@ -170,6 +192,8 @@ const SOURCES = {
   currentTimeOfDay: "src/game/time-of-day.js",
   landFish: "src/game/game-flow.js",
   toggleGear: "src/game/game-flow.js",
+  gainXp: "src/game/experience.js",
+  spendPerk: "src/game/experience.js",
   startNetting: "src/game/game-flow.js",
   haulNet: "src/game/game-flow.js",
   toggleSound: "src/ui/input.js",
