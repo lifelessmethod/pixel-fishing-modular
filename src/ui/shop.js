@@ -4,6 +4,7 @@ import { formatNumber } from "../core/utils.js";
 import { persist } from "../core/save.js";
 import { setHasSave } from "../core/state.js";
 import { showToast } from "../game/feedback.js";
+import { sizeClass } from "../game/fish.js";
 import { openModal } from "./modal.js";
 
 /**
@@ -24,7 +25,7 @@ export function renderShop(returnMode = app.game.returnMode) {
   const holdValue = app.save.hold.reduce((sum, entry) => sum + entry.price, 0);
   const holdRows = app.save.hold.length
     ? `<div class="hold-list">${app.save.hold.map((entry, index) =>
-        `<div class="hold-row"><div class="hold-info"><span class="hold-name">${entry.name}${entry.isNew ? ' <span class="tag" style="color:var(--accent)">новый вид ×2</span>' : ""}</span><span class="hold-meta">${RARITIES[entry.rarity].name} · ${entry.weight.toFixed(2)} кг${entry.mutation !== "none" ? ` · ${entry.mutationName}` : ""}</span></div><span class="hold-price">+${formatNumber(entry.price)}</span><button type="button" data-sell="${index}" data-code="sellFish">ПРОДАТЬ</button></div>`
+        `<div class="hold-row"><div class="hold-info"><span class="hold-name">${entry.name}${entry.isNew ? ' <span class="tag" style="color:var(--accent)">новый вид ×2</span>' : ""}</span><span class="hold-meta">${RARITIES[entry.rarity].name} · ${sizeClass(entry).name.toLowerCase()} · ${entry.weight.toFixed(2)} кг${entry.mutation !== "none" ? ` · ${entry.mutationName}` : ""}</span></div><span class="hold-price">+${formatNumber(entry.price)}</span><button type="button" data-sell="${index}" data-code="sellFish">ПРОДАТЬ</button></div>`
       ).join("")}</div><div class="modal-actions"><button type="button" data-sellall ${holdValue <= 0 ? "disabled" : ""}>ПРОДАТЬ ВСЁ · +${formatNumber(holdValue)} МОНЕТ</button></div>`
     : `<p class="hold-empty">Садок пуст. Пойманная рыба попадает сюда, а монеты начисляются только за продажу. За новый вид — двойная цена.</p>`;
   const rows = UPGRADES.map((upgrade) => {

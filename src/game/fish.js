@@ -57,6 +57,20 @@ export function buildCatch(species, depth) {
 }
 
 /**
+ * Определяет размерный класс экземпляра по его массе относительно максимума вида.
+ * От класса зависит сложность вываживания: крупные особи сопротивляются сильнее.
+ * @param {object} fish Пойманная рыба с полями weight и max.
+ * @returns {object} Класс размера: id и русское название.
+ */
+export function sizeClass(fish) {
+  const ratio = fish.max > 0 ? fish.weight / fish.max : 0;
+  if (ratio >= 0.92) return { id: "trophy", name: "Трофейный" };
+  if (ratio >= 0.7) return { id: "large", name: "Крупный" };
+  if (ratio >= 0.4) return { id: "medium", name: "Средний" };
+  return { id: "small", name: "Мелкий" };
+}
+
+/**
  * Создаёт рыбу для подсечки на выбранной глубине.
  * Погода и приманка меняют веса видов и шанс легендарной рыбы.
  * @param {number} depth Глубина нахождения приманки.

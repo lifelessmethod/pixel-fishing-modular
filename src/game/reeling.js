@@ -3,16 +3,40 @@ import { clamp } from "../core/utils.js";
 import { random } from "../core/random.js";
 import { loseFish, landFish } from "./game-flow.js";
 import { maxDepth } from "./fish.js";
+import { showToast } from "./feedback.js";
+
+/**
+ * Проверяет размер рыбы и возвращает параметры сложности схватки.
+ * Большая относительно вида рыба получает меньшую зону поимки,
+ * сильнее дёргается и сбивает прогресс; если она тяжелее прочности
+ * снасти (удилище), добавляется штраф к скорости вываживания.
+ * @param {object} fish Пойманная рыба с полями weight и max.
+ * @param {object} upgrades Уровни улучшений игрока.
+ * @returns {{size: number, overload: number, zoneH: number, power: number, gravity: number, fill: number, decay: number, heavy: boolean}}
+ */
+export function checkFishSize(fish, upgrades) {
+  const size = clamp(fish.weight / Math.max(0.001, fish.max), 0.1, 1.2);
+  const capacity = 18 + upgrades.rod * 12;
+  const overload = Math.max(0, fish.weight - capacity);
+  const heavy = overload > 0;
+  const zoneH = clamp((0.3 + upgrades.reel * 0.018 - fish.difficulty * 0.025) * (1 - size * 0.25), 0.16, 0.52);
+  const power = (0.3 + fish.difficulty * 0.17) * (0.55 + size * 0.9) * (1 + Math.min(0.8, overload * 0.04));
+  const gravity = (0.32 + fish.difficulty * 0.1) * (0.8 + size * 0.5);
+  const fill = (0.15 + upgrades.hook * 0.014) * (1 - Math.min(0.5, overload * 0.03));
+  const decay = Math.max(0.03, 0.1 - upgrades.line * 0.009) * (1 + size * 0.6);
+  return { size, overload, zoneH, power, gravity, fill, decay, heavy };
+}
 
 /**
  * Начинает схватку в стиле Fisch.
  * У игрока есть зона поимки, которую он поднимает удержанием действия,
  * а рыба сопротивляется: тонет под своим весом и делает случайные рывки.
  * Прогресс растёт, пока рыба внутри зоны, и падает, когда она вырывается.
+ * Параметры схватки зависят от размера рыбы относительно её вида.
  */
 export function startFight() {
   const fish = app.game.fish;
-  const upgrades = app.save.upgrades;
+  const check = checkFishSize(fish, app.save.upgrades);
   app.game.fight = {
     /** Позиция рыбы на шкале от 0 (верх) до 1 (низ). */
     fishY: 0.15 + random() * 0.35,
@@ -21,7 +45,7 @@ export function startFight() {
     /** Верхняя граница зоны поимки игрока. */
     zoneY: 0.55,
     /** Высота зоны поимки как доля шкалы. */
-    zoneH: clamp(0.3 + upgrades.reel * 0.018 - fish.difficulty * 0.025, 0.2, 0.52),
+    zoneH: check.zoneH,
     /** Прогресс поимки от 0 до 1. */
     progress: 0.1,
     /** Таймер до следующего рывка рыбы. */
@@ -29,8 +53,15 @@ export function startFight() {
     /** Время непрерывной схватки. */
     fightTime: 0,
     /** Звуковой тик при удержании рыбы в зоне. */
-    tickTimer: 0
+    tickTimer: 0,
+    /** Итоги проверки размера рыбы. */
+    check
   };
+  if (check.heavy) {
+    showToast(`Рыба тяжелее снасти (${fish.weight.toFixed(1)} кг)! Вываживание медленнее`, 2.4);
+  } else if (check.size < 0.3) {
+    showToast("Мелкая рыбёшка — вываживать легко", 1.6);
+  }
 }
 
 /**
@@ -50,28 +81,29 @@ export function updateFight(dt) {
   fight.zoneY = clamp(fight.zoneY, 0, 1 - fight.zoneH);
 
   // Рыба: гравитация тянет вниз, рывки бьют в случайную сторону.
+  // Сила рывков и гравитации зависят от размера рыбы (проверка в startFight).
+  const check = fight.check || checkFishSize(fish, upgrades);
   fight.twitchTimer -= dt;
   if (fight.twitchTimer <= 0) {
     fight.twitchTimer = 0.3 + random() * 0.55;
-    const massFactor = 0.7 + (fish.weight / fish.max) * 0.7;
     const boatCalm = 1 - upgrades.boat * 0.06;
-    fight.fishVel += (random() < 0.5 ? -1 : 1) * (0.3 + fish.difficulty * 0.17) * massFactor * boatCalm * (1.2 + random() * 0.8);
+    fight.fishVel += (random() < 0.5 ? -1 : 1) * check.power * boatCalm * (1.2 + random() * 0.8);
   }
-  fight.fishVel += (0.32 + fish.difficulty * 0.1) * dt;
+  fight.fishVel += check.gravity * dt;
   fight.fishVel *= Math.max(0, 1 - (3 + upgrades.boat * 0.35) * dt);
   fight.fishY = clamp(fight.fishY + fight.fishVel * dt, 0.02, 0.98);
 
-  // Прогресс: растёт внутри зоны, тает снаружи.
+  // Прогресс: растёт внутри зоны, тает снаружи. Тяжёлая рыба заполняет шкалу медленнее.
   const inside = fight.fishY >= fight.zoneY && fight.fishY <= fight.zoneY + fight.zoneH;
   if (inside) {
-    fight.progress += (0.15 + upgrades.hook * 0.014) * dt;
+    fight.progress += check.fill * dt;
     fight.tickTimer -= dt;
     if (fight.tickTimer <= 0) {
       fight.tickTimer = 0.28;
       app.sound.play("click");
     }
   } else {
-    fight.progress -= Math.max(0.03, 0.1 - upgrades.line * 0.009) * dt;
+    fight.progress -= check.decay * dt;
   }
   fight.progress = clamp(fight.progress, 0, 1);
 

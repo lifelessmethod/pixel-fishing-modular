@@ -117,14 +117,17 @@ weather.fish.includes(fish.id) ? 5 : 1;`,
   app.ui.modalBackdrop.hidden = false;
 }`,
   updateFight: `function updateFight(dt) {
+  // Проверка размера: зона, сила рывков и
+  // скорость зависят от массы рыбы
+  const check = checkFishSize(fish, upgrades);
   // Зона игрока: удержание поднимает, отпускание опускает
   if (app.game.inputHeld) fight.zoneY -= liftSpeed * dt;
   else fight.zoneY += 0.55 * dt;
   // Рыба тонет и делает случайные рывки
-  fight.fishVel += (random() < 0.5 ? -1 : 1) * power;
+  fight.fishVel += (random() < 0.5 ? -1 : 1) * check.power;
   // Прогресс растёт, пока рыба внутри зоны
-  if (inside) fight.progress += fillRate * dt;
-  else fight.progress -= decayRate * dt;
+  if (inside) fight.progress += check.fill * dt;
+  else fight.progress -= check.decay * dt;
 }`
 };
 

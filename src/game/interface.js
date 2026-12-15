@@ -4,6 +4,7 @@ import { formatNumber } from "../core/utils.js";
 import { currentWeather } from "./weather.js";
 import { currentTimeOfDay, formatGameTime } from "./time-of-day.js";
 import { locationButtons } from "./locations.js";
+import { sizeClass } from "./fish.js";
 
 /**
  * Обновляет карточку последнего улова в боковой панели.
@@ -15,9 +16,10 @@ export function lastCatchCard() {
     return;
   }
   const rarity = RARITIES[fish.rarity] || RARITIES.common;
+  const size = sizeClass(fish);
   app.ui.lastCatch.innerHTML = `
     <div class="catch-name">${fish.name}</div>
-    <div class="catch-tags"><span class="tag" style="color:${rarity.color}">${rarity.name}</span>${fish.mutation !== "none" ? `<span class="tag">${fish.mutationName}</span>` : ""}</div>
+    <div class="catch-tags"><span class="tag" style="color:${rarity.color}">${rarity.name}</span><span class="tag">${size.name}</span>${fish.mutation !== "none" ? `<span class="tag">${fish.mutationName}</span>` : ""}</div>
     <div class="catch-details"><span>Масса: <b>${fish.weight.toFixed(2)} кг</b></span><span>Глубина: <b>${fish.depth} м</b></span><span>Цена: <b>+${formatNumber(fish.price || 0)} монет</b></span></div>
     <div class="catch-details"><span>В садке: <b>${app.save.hold.length} рыб</b> · продай в магазине</span></div>`;
 }

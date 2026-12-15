@@ -95,6 +95,7 @@ export function drawFightBar() {
 
   text("ВЫВАЖИВАНИЕ", 38, trackY - 10, 6, "#e8f1df", "center");
   text(`${Math.round(fight.progress * 100)}%`, 38, trackY + trackH + 24, 7, "#ffd166", "center");
+  if (fight.check?.heavy) text("ТЯЖЕЛЕЕ СНАСТИ!", 38, trackY + trackH + 34, 5, "#ef6f6c", "center");
 }
 
 /**
