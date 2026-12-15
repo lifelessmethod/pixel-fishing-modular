@@ -2,6 +2,7 @@ import { LOCATIONS, RARITIES } from "../data.js";
 import { app } from "../core/context.js";
 import { formatNumber } from "../core/utils.js";
 import { currentWeather } from "./weather.js";
+import { currentTimeOfDay, formatGameTime } from "./time-of-day.js";
 import { locationButtons } from "./locations.js";
 
 /**
@@ -51,8 +52,11 @@ export function updateInterface(force = false) {
   app.ui.coins.textContent = formatNumber(app.save.coins);
   app.ui.caught.textContent = formatNumber(app.save.totalCaught);
   const weather = currentWeather();
+  const time = currentTimeOfDay();
   app.ui.weather.textContent = weather.name;
-  app.ui.weatherText.innerHTML = `<strong>${weather.name}</strong><br>${weather.description}. Событие действует ещё ${Math.ceil(app.game.weatherTime)} с.`;
+  app.ui.time.textContent = formatGameTime();
+  app.ui.time.setAttribute("title", time.name);
+  app.ui.weatherText.innerHTML = `<strong>${weather.name}</strong> · ${time.name}, ${formatGameTime()}<br>${weather.description}. Событие действует ещё ${Math.ceil(app.game.weatherTime)} с.`;
   app.ui.depth.textContent = app.game.depth ? `${app.game.depth} м` : "—";
   app.ui.location.textContent = LOCATIONS[app.save.location].name.toUpperCase();
   const [actionText, hint] = phaseText();

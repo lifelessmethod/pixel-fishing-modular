@@ -25,6 +25,12 @@ const SNIPPETS = {
   app.ui.caught.textContent = formatNumber(app.save.totalCaught);
   app.ui.weather.textContent = currentWeather().name;
 }`,
+  currentTimeOfDay: `function currentTimeOfDay() {
+  return phaseForHour(app.game.timeHours);
+}
+
+// Полный суточный цикл:
+app.game.timeHours += dt * (24 / DAY_LENGTH_SECONDS);`,
   render: `function render() {
   drawBackground();
   drawWeather();
@@ -111,6 +117,7 @@ const SOURCES = {
   buyUpgrade: "src/ui/shop.js",
   selectLocation: "src/game/locations.js",
   currentWeather: "src/game/weather.js",
+  currentTimeOfDay: "src/game/time-of-day.js",
   landFish: "src/game/game-flow.js",
   toggleSound: "src/ui/input.js",
   openPause: "src/ui/menus.js",

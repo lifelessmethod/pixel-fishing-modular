@@ -3,6 +3,7 @@ import { clamp } from "../core/utils.js";
 import { random } from "../core/random.js";
 import { resetFishing, spawnParticles } from "./feedback.js";
 import { changeWeather } from "./weather.js";
+import { advanceTimeOfDay } from "./time-of-day.js";
 import { maxDepth } from "./fish.js";
 import { loseFish, landFish, showVictory } from "./game-flow.js";
 import { render } from "../render/index.js";
@@ -17,6 +18,7 @@ let accumulator = 0;
  */
 export function update(dt) {
   app.game.elapsed += dt;
+  if (app.game.mode === "playing") advanceTimeOfDay(dt);
   app.game.uiTimer -= dt;
   app.game.frames++;
   app.game.fpsTime += dt;

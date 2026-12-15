@@ -6,6 +6,7 @@ import { resetFishing } from "./game/feedback.js";
 import { buildCatch, createFish } from "./game/fish.js";
 import { doAction, landFish } from "./game/game-flow.js";
 import { setWeather, currentWeather } from "./game/weather.js";
+import { currentTimeOfDay, setTimeOfDay } from "./game/time-of-day.js";
 
 /**
  * Создаёт стабильный объект для автоматических проверок игры.
@@ -28,6 +29,8 @@ function createProbe() {
     fps: app.game.fps,
     weather: currentWeather().id,
     weatherTime: app.game.weatherTime,
+    time: app.game.timeHours,
+    timeOfDay: currentTimeOfDay().id,
     discovered: [...app.save.discovered],
     records: { ...app.save.records },
     particles: app.particles.reduce((sum, particle) => sum + (particle.active ? 1 : 0), 0)
@@ -86,6 +89,10 @@ export function createDebugHooks() {
     /** Принудительно устанавливает погоду текущей локации. */
     setWeather(id) {
       setWeather(id, false);
+    },
+    /** Принудительно устанавливает время суток для визуальных проверок. */
+    setTime(hours) {
+      setTimeOfDay(hours);
     },
     /** Почти обнуляет таймер погодного события. */
     tickWeather() {

@@ -2,6 +2,7 @@ import { LOCATIONS } from "../data.js";
 import { app } from "../core/context.js";
 import { clamp } from "../core/utils.js";
 import { currentWeather } from "../game/weather.js";
+import { currentTimeOfDay, formatGameTime } from "../game/time-of-day.js";
 import { maxDepth } from "../game/fish.js";
 import { rect, text } from "./base.js";
 import { drawFish } from "./fish.js";
@@ -64,6 +65,7 @@ export function drawGameplayUI() {
   if (app.game.mode === "title") return;
   const location = LOCATIONS[app.save.location];
   text(location.short, 10, 9, 8, location.accent);
+  text(`${formatGameTime()} · ${currentTimeOfDay().name.toUpperCase()}`, 240, 9, 7, "#d5e5d8", "center");
   text(currentWeather().name.toUpperCase(), 470, 9, 7, "#d5e5d8", "right");
   if (app.game.phase === "charging") {
     rect(80, 224, 320, 29, "#09131f");
