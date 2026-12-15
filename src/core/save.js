@@ -20,6 +20,7 @@ export function freshSave() {
     discovered: [],
     records: {},
     hold: [],
+    tool: "rod",
     lastCatch: null,
     kingCaught: false,
     sound: true
@@ -45,6 +46,7 @@ export function loadSave() {
     for (const upgrade of UPGRADES) {
       clean.upgrades[upgrade.id] = clamp(Math.floor(Number(raw.upgrades?.[upgrade.id]) || 0), 0, upgrade.max);
     }
+    clean.tool = raw.tool === "net" && clean.upgrades.net > 0 ? "net" : "rod";
     clean.kingCaught = Boolean(raw.kingCaught);
     clean.sound = raw.sound !== false;
     clean.discovered = Array.isArray(raw.discovered)

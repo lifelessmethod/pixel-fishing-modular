@@ -27,6 +27,10 @@ export function startGame() {
 export function doAction() {
   if (app.game.mode !== "playing") return;
   app.sound.unlock();
+  if (app.save.tool === "net") {
+    if (app.game.phase === "idle") startNetting();
+    return;
+  }
   if (app.game.phase === "idle") {
     app.game.phase = "charging";
     app.game.meter = 0;
@@ -66,10 +70,49 @@ export function loseFish(reason) {
  * Засчитывает пойманную рыбу: начисляет награды и обновляет журнал.
  */
 export function landFish() {
-  const fish = app.game.fish;
-  app.game.phase = "caught";
-  app.game.catchTime = 2.6;
+  registerCatch(app.game.fish);
+}
+
+/**
+ * Переключает активную снасть между удочкой и сетью.
+ * Сеть доступна только после покупки первого уровня на рынке.
+ */
+export function toggleGear() {
+  if (app.save.upgrades.net < 1) {
+    showToast("Сеть ещё не куплена — найди её на рынке");
+    return;
+  }
+  app.save.tool = app.save.tool === "net" ? "rod" : "net";
+  persist();
+  resetFishing();
+  showToast(app.save.tool === "net" ? "Снасть: сеть — ловит сама, несколько рыб за раз" : "Снасть: удочка — точный заброс и вываживание");
+  app.requestInterfaceUpdate(true);
+}
+
+/**
+ * Запускает автоматическую ловлю сетью.
+ * Глубина и скорость вытаскивания растут с уровнем сети.
+ */
+export function startNetting() {
+  const level = app.save.upgrades.net;
+  app.game.phase = "netting";
+  app.game.netDuration = Math.max(4.5, 13 - level * 0.9);
+  app.game.netTimer = app.game.netDuration;
+  app.game.netDepth = Math.min(maxDepth(), 18 + level * 13);
+  app.game.depth = app.game.netDepth;
+  app.game.hookX = 300;
+  app.game.hookY = 86;
   app.game.inputHeld = false;
+  app.sound.play("cast");
+  showToast("Сеть ушла на глубину " + app.game.netDepth + " м. Жди вытаскивания!");
+}
+
+/**
+ * Засчитывает одну пойманную рыбу: награды, журнал, садок.
+ * @param {object} fish Пойманная рыба.
+ * @param {boolean} [quiet=false] Тихий режим без тоста и эффектов (для сети).
+ */
+export function registerCatch(fish, quiet = false) {
   app.save.score += fish.points;
   const isNewSpecies = !app.save.discovered.includes(fish.id);
   const basePrice = Math.max(4, Math.round(fish.points * 0.27));
@@ -84,6 +127,10 @@ export function landFish() {
   app.save.bestWeight = Math.max(app.save.bestWeight, fish.weight);
   app.save.lastCatch = { ...fish, price };
   if (fish.legendary) app.save.kingCaught = true;
+  if (quiet) return;
+  app.game.phase = "caught";
+  app.game.catchTime = 2.6;
+  app.game.inputHeld = false;
   setHasSave(true);
   persist();
   spawnParticles(app.game.hookX, 88, fish.color, fish.legendary ? 36 : 22, true);
@@ -96,6 +143,34 @@ export function landFish() {
       : `+${formatNumber(fish.points)} очков · ${fish.name} в садке (+${price} монет)`,
     2.8
   );
+  app.requestInterfaceUpdate(true);
+}
+
+/**
+ * Вытаскивает сеть и засчитывает весь улов разом.
+ */
+export function haulNet() {
+  const level = app.save.upgrades.net;
+  const count = 1 + level;
+  const caught = [];
+  for (let index = 0; index < count; index++) {
+    const fish = createFish(app.game.netDepth);
+    registerCatch(fish, true);
+    caught.push(fish);
+  }
+  app.game.fish = caught.find((fish) => fish.legendary) || caught[caught.length - 1];
+  app.game.phase = "caught";
+  app.game.catchTime = 2.6;
+  app.game.inputHeld = false;
+  app.game.hookY = 86;
+  setHasSave(true);
+  persist();
+  spawnParticles(app.game.hookX, 100, "#b7e4df", 26, true);
+  app.game.flash = 0.22;
+  app.game.shake = 0.25;
+  app.sound.play("catch");
+  const newCount = caught.filter((fish) => app.save.discovered.includes(fish.id)).length;
+  showToast(`Сеть принесла ${count} рыб! Весь улов в садке`, 3);
   app.requestInterfaceUpdate(true);
 }
 

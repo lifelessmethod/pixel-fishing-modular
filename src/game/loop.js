@@ -5,7 +5,7 @@ import { resetFishing, spawnParticles } from "./feedback.js";
 import { changeWeather } from "./weather.js";
 import { advanceTimeOfDay } from "./time-of-day.js";
 import { maxDepth } from "./fish.js";
-import { loseFish, showVictory } from "./game-flow.js";
+import { loseFish, showVictory, haulNet } from "./game-flow.js";
 import { startFight, updateFight } from "./reeling.js";
 import { render } from "../render/index.js";
 
@@ -98,6 +98,11 @@ export function update(dt) {
   } else if (app.game.phase === "bite") {
     app.game.biteWindow -= dt;
     if (app.game.biteWindow <= 0) loseFish("Рыба ушла с приманкой");
+  } else if (app.game.phase === "netting") {
+    app.game.netTimer -= dt;
+    const sink = clamp(1 - app.game.netTimer / app.game.netDuration, 0, 1);
+    app.game.hookY = 86 + (app.game.netDepth / maxDepth()) * 145 * sink;
+    if (app.game.netTimer <= 0) haulNet();
   } else if (app.game.phase === "reeling") {
     if (!app.game.fight) startFight();
     updateFight(dt);

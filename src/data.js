@@ -208,7 +208,8 @@ export const UPGRADES = [
   { id: "line", name: "Плетёная леска", description: "Рыба медленнее сбивает прогресс вываживания", max: 7, baseCost: 150 },
   { id: "lure", name: "Сияющая приманка", description: "Быстрее клёв и выше шанс редкой мутации", max: 7, baseCost: 180 },
   { id: "hook", name: "Острый крючок", description: "Быстрее заполняется шкала поимки", max: 7, baseCost: 210 },
-  { id: "boat", name: "Прочная лодка", description: "Рыба дёргается слабее и дольше устаёт", max: 5, baseCost: 280 }
+  { id: "boat", name: "Прочная лодка", description: "Рыба дёргается слабее и дольше устаёт", max: 5, baseCost: 280 },
+  { id: "net", name: "Рыболовная сеть", description: "Автоматическая ловля: +1 рыба за уровень и быстрее вытаскивание", max: 7, baseCost: 340 }
 ];
 
 /**

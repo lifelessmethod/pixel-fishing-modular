@@ -35,6 +35,7 @@ export function drawLineAndHook() {
       direction
     );
   }
+  if (app.game.phase === "netting") drawNet();
   if (app.game.phase === "caught") {
     const jump = Math.sin(clamp((2.6 - app.game.catchTime) / 2.6, 0, 1) * Math.PI) * 45;
     drawFish(app.game.fish, 220, 84 - jump, app.game.fish.legendary ? 1.7 : 1.25, 1);
@@ -143,4 +144,32 @@ export function drawGameplayUI() {
     );
     text(`${app.game.fish.weight.toFixed(2)} КГ · ${app.game.fish.mutationName.toUpperCase()}`, 240, 200, 7, "#c4d9cf", "center");
   }
+}
+
+/**
+ * Рисует опускающуюся рыболовную сеть: сетчатое полотно от лодки до глубины.
+ */
+function drawNet() {
+  const x = Math.round(app.game.hookX);
+  const top = 88;
+  const bottom = Math.round(app.game.hookY);
+  const sway = app.reducedMotion ? 0 : Math.round(Math.sin(app.game.elapsed * 2.2) * 3);
+  app.ctx.globalAlpha = 0.75;
+  app.ctx.strokeStyle = "#c5ded2";
+  app.ctx.lineWidth = 1;
+  for (let offset = -16; offset <= 16; offset += 8) {
+    app.ctx.beginPath();
+    app.ctx.moveTo(x + offset * 0.4, top);
+    app.ctx.lineTo(x + offset + sway, bottom);
+    app.ctx.stroke();
+  }
+  for (let y = top + 8; y < bottom; y += 9) {
+    const spread = 0.4 + ((y - top) / Math.max(1, bottom - top)) * 0.6;
+    app.ctx.beginPath();
+    app.ctx.moveTo(x - 16 * spread + sway * 0.5, y);
+    app.ctx.lineTo(x + 16 * spread + sway * 0.5, y);
+    app.ctx.stroke();
+  }
+  app.ctx.globalAlpha = 1;
+  rect(x - 18 + sway, bottom - 2, 36, 3, "#8fb8a8");
 }

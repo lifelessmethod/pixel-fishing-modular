@@ -42,7 +42,9 @@ function createProbe() {
     records: { ...app.save.records },
     particles: app.particles.reduce((sum, particle) => sum + (particle.active ? 1 : 0), 0),
     locations: LOCATIONS.length,
-    fishCount: FISH.length
+    fishCount: FISH.length,
+    tool: app.save.tool,
+    netTimer: Math.round(app.game.netTimer * 10) / 10
   };
 }
 
@@ -116,6 +118,13 @@ export function createDebugHooks() {
       app.game.fish = buildCatch(FISH.find((fish) => fish.legendary), 100);
       landFish();
       app.game.catchTime = 0.02;
+    },
+    /** Покупает уровень сети напрямую (для проверки автолова). */
+    setNetLevel(level) {
+      app.save.upgrades.net = clamp(Math.floor(level), 0, 7);
+      if (app.save.upgrades.net < 1) app.save.tool = "rod";
+      persist();
+      app.requestInterfaceUpdate(true);
     },
     /** Возвращает внутренние объекты состояния для диагностики. */
     snapshot: () => ({ game: app.game, save: app.save })

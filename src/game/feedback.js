@@ -49,4 +49,6 @@ export function resetFishing() {
   app.game.inputHeld = false;
   app.game.accuracy = 0;
   app.game.fight = null;
+  app.game.netTimer = 0;
+  app.game.netDuration = 0;
 }

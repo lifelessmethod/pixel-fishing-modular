@@ -84,6 +84,29 @@ app.game.timeHours += dt * (24 / DAY_LENGTH_SECONDS);`,
 
 // Бонус активной погоды:
 weather.fish.includes(fish.id) ? 5 : 1;`,
+  toggleGear: `function toggleGear() {
+  if (app.save.upgrades.net < 1) {
+    showToast("Сеть ещё не куплена...");
+    return;
+  }
+  app.save.tool = app.save.tool === "net" ? "rod" : "net";
+  persist();
+  resetFishing();
+}`,
+  startNetting: `function startNetting() {
+  const level = app.save.upgrades.net;
+  app.game.phase = "netting";
+  app.game.netDuration = Math.max(4.5, 13 - level * 0.9);
+  app.game.netTimer = app.game.netDuration;
+  app.game.netDepth = Math.min(maxDepth(), 18 + level * 13);
+}`,
+  haulNet: `function haulNet() {
+  const count = 1 + app.save.upgrades.net;
+  for (let index = 0; index < count; index++) {
+    registerCatch(createFish(app.game.netDepth), true);
+  }
+  app.game.phase = "caught";
+}`,
   landFish: `function landFish() {
   const fish = app.game.fish;
   app.save.score += fish.points;
@@ -146,6 +169,9 @@ const SOURCES = {
   currentWeather: "src/game/weather.js",
   currentTimeOfDay: "src/game/time-of-day.js",
   landFish: "src/game/game-flow.js",
+  toggleGear: "src/game/game-flow.js",
+  startNetting: "src/game/game-flow.js",
+  haulNet: "src/game/game-flow.js",
   toggleSound: "src/ui/input.js",
   openPause: "src/ui/menus.js",
   openRestart: "src/ui/menus.js",

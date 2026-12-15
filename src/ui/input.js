@@ -1,6 +1,6 @@
 import { app } from "../core/context.js";
 import { persist } from "../core/save.js";
-import { doAction, startGame } from "../game/game-flow.js";
+import { doAction, startGame, toggleGear } from "../game/game-flow.js";
 import { resetFishing } from "../game/feedback.js";
 import { selectLocation } from "../game/locations.js";
 import { closeModal } from "./modal.js";
@@ -148,6 +148,7 @@ export function bindInput() {
   document.querySelector("#soundButton").addEventListener("click", toggleSound);
   document.querySelector("#pauseButton").addEventListener("click", openPause);
   document.querySelector("#restartButton").addEventListener("click", openRestart);
+  app.ui.gear.addEventListener("click", toggleGear);
   app.ui.locations.addEventListener("click", handleLocationClick);
   app.ui.modal.addEventListener("click", handleModalClick);
   app.ui.modalBackdrop.addEventListener("click", handleBackdropClick);
