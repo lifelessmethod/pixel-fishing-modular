@@ -11,6 +11,7 @@ import { drawFish } from "./fish.js";
  * Рисует леску, крючок, поплавок и рыбу, связанную с ними.
  */
 export function drawLineAndHook() {
+  if (app.game.netCastTime > 0) drawNet();
   if (app.game.phase === "idle" || app.game.phase === "charging") return;
   const rodX = 173;
   const rodY = 30;
@@ -35,7 +36,6 @@ export function drawLineAndHook() {
       direction
     );
   }
-  if (app.game.phase === "netting") drawNet();
   if (app.game.phase === "caught") {
     const jump = Math.sin(clamp((2.6 - app.game.catchTime) / 2.6, 0, 1) * Math.PI) * 45;
     drawFish(app.game.fish, 220, 84 - jump, app.game.fish.legendary ? 1.7 : 1.25, 1);
@@ -147,12 +147,13 @@ export function drawGameplayUI() {
 }
 
 /**
- * Рисует опускающуюся рыболовную сеть: сетчатое полотно от лодки до глубины.
+ * Рисует автоматическую сеть: полотно от лодки плавно опускается на глубину.
  */
 function drawNet() {
-  const x = Math.round(app.game.hookX);
+  const x = 300;
   const top = 88;
-  const bottom = Math.round(app.game.hookY);
+  const progress = 1 - clamp(app.game.netCastTime / 2.2, 0, 1);
+  const bottom = Math.round(top + 150 * progress);
   const sway = app.reducedMotion ? 0 : Math.round(Math.sin(app.game.elapsed * 2.2) * 3);
   app.ctx.globalAlpha = 0.75;
   app.ctx.strokeStyle = "#c5ded2";

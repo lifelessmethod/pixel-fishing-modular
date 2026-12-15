@@ -5,7 +5,7 @@ import { resetFishing, spawnParticles } from "./feedback.js";
 import { changeWeather } from "./weather.js";
 import { advanceTimeOfDay } from "./time-of-day.js";
 import { maxDepth } from "./fish.js";
-import { loseFish, showVictory, haulNet } from "./game-flow.js";
+import { loseFish, showVictory, castNet, haulNet, netInterval } from "./game-flow.js";
 import { startFight, updateFight } from "./reeling.js";
 import { render } from "../render/index.js";
 
@@ -68,6 +68,8 @@ export function update(dt) {
   app.game.weatherTime -= dt;
   if (app.game.weatherTime <= 0) changeWeather();
 
+  updateNet(dt);
+
   if (app.game.phase === "charging") {
     app.game.meter += app.game.meterDirection * (92 + app.save.location * 8) * dt;
     if (app.game.meter >= 100) {
@@ -98,11 +100,6 @@ export function update(dt) {
   } else if (app.game.phase === "bite") {
     app.game.biteWindow -= dt;
     if (app.game.biteWindow <= 0) loseFish("Рыба ушла с приманкой");
-  } else if (app.game.phase === "netting") {
-    app.game.netTimer -= dt;
-    const sink = clamp(1 - app.game.netTimer / app.game.netDuration, 0, 1);
-    app.game.hookY = 86 + (app.game.netDepth / maxDepth()) * 145 * sink;
-    if (app.game.netTimer <= 0) haulNet();
   } else if (app.game.phase === "reeling") {
     if (!app.game.fight) startFight();
     updateFight(dt);
@@ -114,6 +111,28 @@ export function update(dt) {
     }
   }
   app.requestInterfaceUpdate();
+}
+
+/**
+ * Обновляет фоновую автоматическую сеть.
+ * Раз в интервал (30–25 с в зависимости от уровня) сеть кидается сама
+ * и через короткую анимацию опускания приносит улов, не мешая удочке.
+ * @param {number} dt Продолжительность шага в секундах.
+ */
+function updateNet(dt) {
+  const level = app.save.upgrades.net;
+  if (level < 1) return;
+  if (app.game.netCastTime > 0) {
+    app.game.netCastTime -= dt;
+    if (app.game.netCastTime <= 0) {
+      app.game.netCastTime = 0;
+      app.game.netCooldown = netInterval(level);
+      haulNet();
+    }
+    return;
+  }
+  app.game.netCooldown -= dt;
+  if (app.game.netCooldown <= 0) castNet();
 }
 
 /**

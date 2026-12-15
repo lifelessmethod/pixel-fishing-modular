@@ -51,9 +51,6 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .canvas-caption{display:flex;justify-content:space-between;gap:12px;margin-top:9px;color:var(--muted);font-size:11px}
 .action-dock{display:grid;grid-template-columns:1fr auto;gap:12px;margin-top:14px;align-items:stretch}
 .action-button{min-height:58px;font-size:17px;background:var(--coral);color:var(--ink-0);border-color:#ffb199}
-.gear-button{min-height:34px;font-size:11px;letter-spacing:.08em;background:var(--ink-2);color:var(--ink-5);border:1px solid var(--line);cursor:pointer}
-.gear-button:hover{border-color:var(--coral)}
-.gear-button.active{background:var(--ink-4);color:var(--ink-0);border-color:var(--coral)}
 .action-button:hover:not(:disabled){background:#ff9b85;border-color:var(--paper)}
 .hint{align-self:center;color:var(--muted);font-size:12px;max-width:300px}
 .sidebar{display:grid;gap:12px}
@@ -169,7 +166,6 @@ kbd{font:inherit;color:var(--paper);border:1px solid var(--line);padding:1px 5px
     <div class="canvas-caption"><span id="locationCaption">ТИХАЯ БУХТА</span><span id="phaseCaption">ПРОБЕЛ / КЛИК — ДЕЙСТВИЕ</span></div>
     <div class="action-dock">
       <button class="action-button primary" id="actionButton" type="button" data-code="doAction" disabled>ЗАБРОСИТЬ УДОЧКУ</button>
-      <button class="gear-button" id="gearButton" type="button" data-code="toggleGear" title="Переключить снасть">СНАСТЬ: УДОЧКА</button>
       <div class="hint" id="actionHint">Нажми ещё раз, когда стрелка окажется рядом со 100%.</div>
     </div>
   </section>

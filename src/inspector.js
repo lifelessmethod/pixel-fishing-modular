@@ -105,21 +105,14 @@ weather.fish.includes(fish.id) ? 5 : 1;`,
   app.save.perkPoints--;
   persist();
 }`,
-  toggleGear: `function toggleGear() {
-  if (app.save.upgrades.net < 1) {
-    showToast("Сеть ещё не куплена...");
-    return;
-  }
-  app.save.tool = app.save.tool === "net" ? "rod" : "net";
-  persist();
-  resetFishing();
-}`,
-  startNetting: `function startNetting() {
+  castNet: `function castNet() {
   const level = app.save.upgrades.net;
-  app.game.phase = "netting";
-  app.game.netDuration = Math.max(4.5, 13 - level * 0.9);
-  app.game.netTimer = app.game.netDuration;
+  app.game.netCastTime = 2.2;
   app.game.netDepth = Math.min(maxDepth(), 18 + level * 13);
+  app.sound.play("cast");
+}`,
+  netInterval: `function netInterval(level) {
+  return Math.max(25, 30 - (level - 1) * (5 / 6));
 }`,
   haulNet: `function haulNet() {
   const count = 1 + app.save.upgrades.net;
@@ -191,10 +184,10 @@ const SOURCES = {
   currentWeather: "src/game/weather.js",
   currentTimeOfDay: "src/game/time-of-day.js",
   landFish: "src/game/game-flow.js",
-  toggleGear: "src/game/game-flow.js",
+  castNet: "src/game/game-flow.js",
+  netInterval: "src/game/game-flow.js",
   gainXp: "src/game/experience.js",
   spendPerk: "src/game/experience.js",
-  startNetting: "src/game/game-flow.js",
   haulNet: "src/game/game-flow.js",
   toggleSound: "src/ui/input.js",
   openPause: "src/ui/menus.js",

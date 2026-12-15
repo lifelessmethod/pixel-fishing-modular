@@ -1,5 +1,6 @@
 import { UPGRADES, upgradeCost, RARITIES, PERKS, xpForNext } from "../data.js";
 import { spendPerk } from "../game/experience.js";
+import { netInterval } from "../game/game-flow.js";
 import { app } from "../core/context.js";
 import { formatNumber } from "../core/utils.js";
 import { persist } from "../core/save.js";
@@ -126,6 +127,10 @@ export function buyUpgrade(id) {
   }
   app.save.coins -= cost;
   app.save.upgrades[id]++;
+  if (id === "net") {
+    app.game.netCastTime = 0;
+    app.game.netCooldown = netInterval(app.save.upgrades.net);
+  }
   setHasSave(true);
   persist();
   app.sound.play("buy");

@@ -20,7 +20,6 @@ export function freshSave() {
     discovered: [],
     records: {},
     hold: [],
-    tool: "rod",
     xp: 0,
     level: 1,
     perkPoints: 0,
@@ -50,7 +49,6 @@ export function loadSave() {
     for (const upgrade of UPGRADES) {
       clean.upgrades[upgrade.id] = clamp(Math.floor(Number(raw.upgrades?.[upgrade.id]) || 0), 0, upgrade.max);
     }
-    clean.tool = raw.tool === "net" && clean.upgrades.net > 0 ? "net" : "rod";
     clean.level = clamp(Math.floor(Number(raw.level) || 1), 1, 99);
     clean.xp = Math.max(0, Math.floor(Number(raw.xp) || 0));
     clean.perkPoints = Math.max(0, Math.floor(Number(raw.perkPoints) || 0));

@@ -1,4 +1,5 @@
 import { FISH, LOCATIONS, xpForNext } from "./data.js";
+import { netInterval } from "./game/game-flow.js";
 import { app } from "./core/context.js";
 import { clamp } from "./core/utils.js";
 import { persist } from "./core/save.js";
@@ -43,8 +44,8 @@ function createProbe() {
     particles: app.particles.reduce((sum, particle) => sum + (particle.active ? 1 : 0), 0),
     locations: LOCATIONS.length,
     fishCount: FISH.length,
-    tool: app.save.tool,
-    netTimer: Math.round(app.game.netTimer * 10) / 10,
+    netCooldown: Math.round(app.game.netCooldown * 10) / 10,
+    netCasting: app.game.netCastTime > 0,
     level: app.save.level,
     xp: app.save.xp,
     perkPoints: app.save.perkPoints,
@@ -126,9 +127,18 @@ export function createDebugHooks() {
     /** Покупает уровень сети напрямую (для проверки автолова). */
     setNetLevel(level) {
       app.save.upgrades.net = clamp(Math.floor(level), 0, 7);
-      if (app.save.upgrades.net < 1) app.save.tool = "rod";
+      if (app.save.upgrades.net < 1) {
+        app.game.netCastTime = 0;
+      } else {
+        app.game.netCooldown = netInterval(app.save.upgrades.net);
+      }
       persist();
       app.requestInterfaceUpdate(true);
+    },
+    /** Форсирует бросок сети уже на следующем шаге цикла. */
+    forceNetCast() {
+      app.game.netCooldown = 0.01;
+      app.game.netCastTime = 0;
     },
     /** Начисляет опыт напрямую (для проверки уровней и перков). */
     addXp(value) {

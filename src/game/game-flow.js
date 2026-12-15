@@ -28,10 +28,6 @@ export function startGame() {
 export function doAction() {
   if (app.game.mode !== "playing") return;
   app.sound.unlock();
-  if (app.save.tool === "net") {
-    if (app.game.phase === "idle") startNetting();
-    return;
-  }
   if (app.game.phase === "idle") {
     app.game.phase = "charging";
     app.game.meter = 0;
@@ -75,37 +71,53 @@ export function landFish() {
 }
 
 /**
- * Переключает активную снасть между удочкой и сетью.
- * Сеть доступна только после покупки первого уровня на рынке.
+ * Возвращает интервал автоматического заброса сети в секундах.
+ * С 30 секунд на 1 уровне ускоряется до 25 секунд на максимальном.
+ * @param {number} level Уровень улучшения сети.
+ * @returns {number} Интервал между автоматическими забросами.
  */
-export function toggleGear() {
-  if (app.save.upgrades.net < 1) {
-    showToast("Сеть ещё не куплена — найди её на рынке");
-    return;
-  }
-  app.save.tool = app.save.tool === "net" ? "rod" : "net";
-  persist();
-  resetFishing();
-  showToast(app.save.tool === "net" ? "Снасть: сеть — ловит сама, несколько рыб за раз" : "Снасть: удочка — точный заброс и вываживание");
-  app.requestInterfaceUpdate(true);
+export function netInterval(level) {
+  return Math.max(25, 30 - (level - 1) * (5 / 6));
 }
 
 /**
- * Запускает автоматическую ловлю сетью.
- * Глубина и скорость вытаскивания растут с уровнем сети.
+ * Запускает фоновый автоматический заброс сети.
+ * Не прерывает рыбалку удочкой: сеть работает сама, параллельно игроку.
  */
-export function startNetting() {
+export function castNet() {
   const level = app.save.upgrades.net;
-  app.game.phase = "netting";
-  app.game.netDuration = Math.max(4.5, 13 - level * 0.9);
-  app.game.netTimer = app.game.netDuration;
+  app.game.netCastTime = 2.2;
   app.game.netDepth = Math.min(maxDepth(), 18 + level * 13);
-  app.game.depth = app.game.netDepth;
-  app.game.hookX = 300;
-  app.game.hookY = 86;
-  app.game.inputHeld = false;
   app.sound.play("cast");
-  showToast("Сеть ушла на глубину " + app.game.netDepth + " м. Жди вытаскивания!");
+  showToast(`Сеть ушла на глубину ${app.game.netDepth} м`, 2.2);
+}
+
+/**
+ * Вытаскивает сеть и засчитывает весь улов разом.
+ * Не меняет фазу рыбалки удочкой — улов просто падает в садок.
+ */
+export function haulNet() {
+  const level = app.save.upgrades.net;
+  const count = 1 + level;
+  const caught = [];
+  for (let index = 0; index < count; index++) {
+    const fish = createFish(app.game.netDepth);
+    registerCatch(fish, true);
+    caught.push(fish);
+  }
+  const legendary = caught.find((fish) => fish.legendary);
+  if (legendary && app.game.mode === "playing") {
+    app.save.lastCatch = { ...legendary, price: Math.max(4, Math.round(legendary.points * 0.27)) };
+    showVictory();
+    return;
+  }
+  setHasSave(true);
+  persist();
+  spawnParticles(300, 110, "#b7e4df", 26, true);
+  app.game.flash = 0.18;
+  app.sound.play("catch");
+  showToast(`Сеть принесла ${count} рыб! Весь улов в садке`, 3);
+  app.requestInterfaceUpdate(true);
 }
 
 /**
@@ -145,34 +157,6 @@ export function registerCatch(fish, quiet = false) {
       : `+${formatNumber(fish.points)} очков · ${fish.name} в садке (+${price} монет)`,
     2.8
   );
-  app.requestInterfaceUpdate(true);
-}
-
-/**
- * Вытаскивает сеть и засчитывает весь улов разом.
- */
-export function haulNet() {
-  const level = app.save.upgrades.net;
-  const count = 1 + level;
-  const caught = [];
-  for (let index = 0; index < count; index++) {
-    const fish = createFish(app.game.netDepth);
-    registerCatch(fish, true);
-    caught.push(fish);
-  }
-  app.game.fish = caught.find((fish) => fish.legendary) || caught[caught.length - 1];
-  app.game.phase = "caught";
-  app.game.catchTime = 2.6;
-  app.game.inputHeld = false;
-  app.game.hookY = 86;
-  setHasSave(true);
-  persist();
-  spawnParticles(app.game.hookX, 100, "#b7e4df", 26, true);
-  app.game.flash = 0.22;
-  app.game.shake = 0.25;
-  app.sound.play("catch");
-  const newCount = caught.filter((fish) => app.save.discovered.includes(fish.id)).length;
-  showToast(`Сеть принесла ${count} рыб! Весь улов в садке`, 3);
   app.requestInterfaceUpdate(true);
 }
 

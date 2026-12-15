@@ -41,13 +41,6 @@ export function phaseText() {
     ],
     caught: ["УЛОВ НА БОРТУ", "Награда уже добавлена в садок и статистику."]
   };
-  if (app.save.tool === "net") {
-    map.idle = ["ЗАКИНУТЬ СЕТЬ", `Сеть ловит сама: ${1 + app.save.upgrades.net} рыб за раз, глубина ${Math.min(125, 18 + app.save.upgrades.net * 13)} м.`];
-    map.netting = [
-      "СЕТЬ В ВОДЕ",
-      `Вытаскивание через ${Math.ceil(app.game.netTimer)} с. Ничего нажимать не нужно.`
-    ];
-  }
   return map[app.game.phase] || map.idle;
 }
 
@@ -72,10 +65,7 @@ export function updateInterface(force = false) {
   const [actionText, hint] = phaseText();
   app.ui.action.textContent = actionText;
   app.ui.hint.textContent = hint;
-  app.ui.action.disabled = app.game.mode !== "playing" || ["casting", "waiting", "caught", "netting"].includes(app.game.phase);
-  app.ui.gear.textContent = app.save.tool === "net" ? "СНАСТЬ: СЕТЬ" : "СНАСТЬ: УДОЧКА";
-  app.ui.gear.disabled = app.game.mode !== "playing";
-  app.ui.gear.classList.toggle("active", app.save.tool === "net");
+  app.ui.action.disabled = app.game.mode !== "playing" || ["casting", "waiting", "caught"].includes(app.game.phase);
   app.ui.pause.disabled = app.game.mode === "title" || app.game.mode === "victory";
   const holdCount = app.save.hold.length;
   app.ui.holdBadge.hidden = holdCount === 0;
@@ -88,9 +78,15 @@ export function updateInterface(force = false) {
   app.ui.perkBadge.textContent = app.save.perkPoints > 0 ? String(app.save.perkPoints) : "";
   app.ui.sound.textContent = app.sound.enabled ? "ЗВУК: ДА" : "ЗВУК: НЕТ";
   app.ui.sound.setAttribute("aria-pressed", String(app.sound.enabled));
+  const netLevel = app.save.upgrades.net;
+  const netCaption = netLevel >= 1
+    ? app.game.netCastTime > 0
+      ? " · СЕТЬ В ВОДЕ"
+      : ` · СЕТЬ ЧЕРЕЗ ${Math.ceil(app.game.netCooldown)} С`
+    : "";
   app.ui.phase.textContent = app.game.phase === "reeling" && app.game.fight
     ? `ВЫВАЖИВАНИЕ ${Math.round(app.game.fight.progress * 100)}%`
-    : "ПРОБЕЛ / КЛИК — ДЕЙСТВИЕ";
+    : `ПРОБЕЛ / КЛИК — ДЕЙСТВИЕ${netCaption}`;
   if (force) {
     locationButtons();
     lastCatchCard();
