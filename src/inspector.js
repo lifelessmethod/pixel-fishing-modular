@@ -58,6 +58,18 @@ app.game.timeHours += dt * (24 / DAY_LENGTH_SECONDS);`,
   app.save.upgrades[id]++;
   persist();
 }`,
+  sellFish: `function sellFish(index) {
+  const entry = app.save.hold[index];
+  app.save.hold.splice(index, 1);
+  app.save.coins += entry.price;
+  persist();
+}`,
+  sellAllHold: `function sellAllHold() {
+  const total = app.save.hold.reduce((s, e) => s + e.price, 0);
+  app.save.hold = [];
+  app.save.coins += total;
+  persist();
+}`,
   selectLocation: `function selectLocation(index) {
   const location = LOCATIONS[index];
   app.save.coins -= location.cost;
@@ -125,6 +137,8 @@ const SOURCES = {
   openJournal: "src/ui/journal.js",
   openShop: "src/ui/shop.js",
   buyUpgrade: "src/ui/shop.js",
+  sellFish: "src/ui/shop.js",
+  sellAllHold: "src/ui/shop.js",
   selectLocation: "src/game/locations.js",
   currentWeather: "src/game/weather.js",
   currentTimeOfDay: "src/game/time-of-day.js",

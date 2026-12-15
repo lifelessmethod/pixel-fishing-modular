@@ -30,6 +30,7 @@ function createProbe() {
     score: app.save.score,
     coins: app.save.coins,
     caught: app.save.totalCaught,
+    hold: app.save.hold.length,
     location: app.save.location,
     upgrades: { ...app.save.upgrades },
     fps: app.game.fps,

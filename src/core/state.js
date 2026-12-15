@@ -38,6 +38,7 @@ export function initializeApp() {
     modal: $("#modal"),
     sound: $("#soundButton"),
     pause: $("#pauseButton"),
+    holdBadge: $("#holdBadge"),
     live: $("#liveStatus")
   };
 

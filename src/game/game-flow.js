@@ -71,17 +71,18 @@ export function landFish() {
   app.game.catchTime = 2.6;
   app.game.inputHeld = false;
   app.save.score += fish.points;
-  const coins = Math.max(4, Math.round(fish.points * 0.27));
   const isNewSpecies = !app.save.discovered.includes(fish.id);
+  const basePrice = Math.max(4, Math.round(fish.points * 0.27));
+  const price = isNewSpecies ? basePrice * 2 : basePrice;
   if (isNewSpecies) app.save.discovered.push(fish.id);
   const record = app.save.records[fish.id] || { count: 0, maxWeight: 0 };
   record.count = Math.floor(Number(record.count) || 0) + 1;
   record.maxWeight = Math.max(Number(record.maxWeight) || 0, fish.weight);
   app.save.records[fish.id] = record;
-  app.save.coins += coins;
+  app.save.hold.push({ ...fish, price, isNew: isNewSpecies });
   app.save.totalCaught++;
   app.save.bestWeight = Math.max(app.save.bestWeight, fish.weight);
-  app.save.lastCatch = { ...fish, coins };
+  app.save.lastCatch = { ...fish, price };
   if (fish.legendary) app.save.kingCaught = true;
   setHasSave(true);
   persist();
@@ -90,7 +91,9 @@ export function landFish() {
   app.game.shake = fish.legendary ? 0.5 : 0.2;
   app.sound.play(fish.rarity === "epic" || fish.legendary ? "rare" : "catch");
   showToast(
-    isNewSpecies ? `Новый вид в журнале: ${fish.name}!` : `+${formatNumber(fish.points)} очков · +${coins} монет`,
+    isNewSpecies
+      ? `Новый вид: ${fish.name}! Продажа даст ${price} монет (×2)`
+      : `+${formatNumber(fish.points)} очков · ${fish.name} в садке (+${price} монет)`,
     2.8
   );
   app.requestInterfaceUpdate(true);

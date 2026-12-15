@@ -18,7 +18,8 @@ export function lastCatchCard() {
   app.ui.lastCatch.innerHTML = `
     <div class="catch-name">${fish.name}</div>
     <div class="catch-tags"><span class="tag" style="color:${rarity.color}">${rarity.name}</span>${fish.mutation !== "none" ? `<span class="tag">${fish.mutationName}</span>` : ""}</div>
-    <div class="catch-details"><span>Масса: <b>${fish.weight.toFixed(2)} кг</b></span><span>Глубина: <b>${fish.depth} м</b></span><span>Награда: <b>+${formatNumber(fish.points)} очков</b></span></div>`;
+    <div class="catch-details"><span>Масса: <b>${fish.weight.toFixed(2)} кг</b></span><span>Глубина: <b>${fish.depth} м</b></span><span>Цена: <b>+${formatNumber(fish.price || 0)} монет</b></span></div>
+    <div class="catch-details"><span>В садке: <b>${app.save.hold.length} рыб</b> · продай в магазине</span></div>`;
 }
 
 /**
@@ -64,6 +65,9 @@ export function updateInterface(force = false) {
   app.ui.hint.textContent = hint;
   app.ui.action.disabled = app.game.mode !== "playing" || ["casting", "waiting", "caught"].includes(app.game.phase);
   app.ui.pause.disabled = app.game.mode === "title" || app.game.mode === "victory";
+  const holdCount = app.save.hold.length;
+  app.ui.holdBadge.hidden = holdCount === 0;
+  app.ui.holdBadge.textContent = holdCount > 0 ? String(holdCount) : "";
   app.ui.sound.textContent = app.sound.enabled ? "ЗВУК: ДА" : "ЗВУК: НЕТ";
   app.ui.sound.setAttribute("aria-pressed", String(app.sound.enabled));
   app.ui.phase.textContent = app.game.phase === "reeling" && app.game.fight

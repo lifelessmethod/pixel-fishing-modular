@@ -6,7 +6,7 @@ import { selectLocation } from "../game/locations.js";
 import { closeModal } from "./modal.js";
 import { openJournal } from "./journal.js";
 import { openPause, openRestart, confirmRestart } from "./menus.js";
-import { openShop, renderShop, buyUpgrade } from "./shop.js";
+import { openShop, renderShop, buyUpgrade, sellFish, sellAllHold } from "./shop.js";
 
 /**
  * Переключает звук и сохраняет выбранное состояние.
@@ -89,6 +89,8 @@ export function bindInput() {
     const button = event.target.closest("button");
     if (!button) return;
     if (button.dataset.upgrade) buyUpgrade(button.dataset.upgrade);
+    if (button.dataset.sell !== undefined) sellFish(Number(button.dataset.sell));
+    if (button.hasAttribute("data-sellall")) sellAllHold();
     if (button.hasAttribute("data-close")) {
       if (app.game.mode === "paused") app.game.mode = "playing";
       closeModal(app.game.mode !== "paused");

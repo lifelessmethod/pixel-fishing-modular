@@ -19,6 +19,7 @@ export function freshSave() {
     upgrades: Object.fromEntries(UPGRADES.map((upgrade) => [upgrade.id, 0])),
     discovered: [],
     records: {},
+    hold: [],
     lastCatch: null,
     kingCaught: false,
     sound: true
@@ -50,6 +51,11 @@ export function loadSave() {
       ? [...new Set(raw.discovered.filter((id) => FISH.some((fish) => fish.id === id)))]
       : [];
     clean.records = raw.records && typeof raw.records === "object" ? raw.records : {};
+    clean.hold = Array.isArray(raw.hold)
+      ? raw.hold
+          .filter((entry) => entry && typeof entry.id === "string" && Number.isFinite(entry.price))
+          .slice(-120)
+      : [];
     if (raw.lastCatch && typeof raw.lastCatch.name === "string") {
       clean.lastCatch = raw.lastCatch;
       if (!clean.discovered.includes(raw.lastCatch.id)) clean.discovered.push(raw.lastCatch.id);
