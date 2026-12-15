@@ -72,7 +72,7 @@ export function drawFightBar() {
   const trackW = 12;
 
   // Панель и дорожка.
-  rect(4, trackY - 16, 62, trackH + 46, "rgba(9,19,31,0.9)");
+  rect(0, trackY - 16, 76, trackH + 46, "rgba(9,19,31,0.9)");
   rect(trackX - 2, trackY - 2, trackW + 4, trackH + 4, "#09131f");
   rect(trackX, trackY, trackW, trackH, "#1c3542");
 
@@ -93,8 +93,8 @@ export function drawFightBar() {
   rect(trackX, trackY + trackH + 10, trackW, 4, "#263b46");
   rect(trackX, trackY + trackH + 10, trackW * clamp(fight.progress, 0, 1), 4, inside ? "#ffd166" : "#ef6f6c");
 
-  text("ВЫВАЖИВАНИЕ", trackX + 5, trackY - 10, 6, "#e8f1df", "center");
-  text(`${Math.round(fight.progress * 100)}%`, trackX + 5, trackY + trackH + 24, 7, "#ffd166", "center");
+  text("ВЫВАЖИВАНИЕ", 38, trackY - 10, 6, "#e8f1df", "center");
+  text(`${Math.round(fight.progress * 100)}%`, 38, trackY + trackH + 24, 7, "#ffd166", "center");
 }
 
 /**
