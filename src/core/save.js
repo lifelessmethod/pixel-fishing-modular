@@ -1,4 +1,4 @@
-import { FISH, LOCATIONS, UPGRADES } from "../data.js";
+import { FISH, LOCATIONS, RARITIES, UPGRADES } from "../data.js";
 import { app } from "./context.js";
 import { STORAGE_KEY, VERSION } from "./constants.js";
 import { clamp } from "./utils.js";
@@ -31,6 +31,55 @@ export function freshSave() {
 }
 
 /**
+ * Проверяет и восстанавливает одну запись о рыбе (садок, последний улов).
+ * Отбрасывает записи, которые невозможно починить, и нормализует поля,
+ * без которых падает отрисовка (масса, редкость, мутация, цена).
+ * @param {object} entry Сырая запись из сохранения.
+ * @returns {object|null} Безопасная запись или null, если она непригодна.
+ */
+function sanitizeCatch(entry) {
+  if (!entry || typeof entry !== "object") return null;
+  const species = FISH.find((fish) => fish.id === entry.id) || null;
+  const name = typeof entry.name === "string" && entry.name.trim() ? entry.name : species?.name;
+  if (!name) return null;
+  const rarity = RARITIES[entry.rarity] ? entry.rarity : species?.rarity;
+  if (!rarity) return null;
+  const weight = Number(entry.weight);
+  if (!Number.isFinite(weight) || weight <= 0) return null;
+  const safe = {
+    ...entry,
+    name,
+    rarity,
+    weight,
+    max: Number.isFinite(Number(entry.max)) && Number(entry.max) > 0 ? Number(entry.max) : species?.max || weight,
+    price: Number.isFinite(Number(entry.price)) && Number(entry.price) >= 0 ? Math.round(Number(entry.price)) : 0,
+    points: Number.isFinite(Number(entry.points)) && Number(entry.points) >= 0 ? Math.round(Number(entry.points)) : 0,
+    depth: Number.isFinite(Number(entry.depth)) && Number(entry.depth) >= 0 ? Math.round(Number(entry.depth)) : 0,
+    mutation: typeof entry.mutation === "string" ? entry.mutation : "none",
+    mutationName: typeof entry.mutationName === "string" ? entry.mutationName : "",
+    shape: Number.isFinite(Number(entry.shape)) ? Number(entry.shape) : species?.shape || 0,
+    color: typeof entry.color === "string" ? entry.color : species?.color || "#8fb8a8",
+    legendary: Boolean(entry.legendary) || Boolean(species?.legendary),
+    difficulty: Number.isFinite(Number(entry.difficulty)) ? Number(entry.difficulty) : species?.difficulty || 1,
+    isNew: Boolean(entry.isNew)
+  };
+  return safe;
+}
+
+/**
+ * Проверяет запись журнала: счётчик пойманных и рекордную массу.
+ * @param {object} value Сырое значение записи.
+ * @returns {object|null} Нормализованная запись или null.
+ */
+function sanitizeRecord(value) {
+  if (!value || typeof value !== "object") return null;
+  const count = Math.floor(Number(value.count));
+  const maxWeight = Number(value.maxWeight);
+  if (!Number.isFinite(count) || count < 0 || !Number.isFinite(maxWeight) || maxWeight < 0) return null;
+  return { count, maxWeight };
+}
+
+/**
  * Загружает и проверяет сохранение из localStorage.
  * Некорректные поля заменяются безопасными значениями.
  * @returns {object} Проверенное состояние прогресса.
@@ -60,15 +109,27 @@ export function loadSave() {
     clean.discovered = Array.isArray(raw.discovered)
       ? [...new Set(raw.discovered.filter((id) => FISH.some((fish) => fish.id === id)))]
       : [];
-    clean.records = raw.records && typeof raw.records === "object" ? raw.records : {};
+    clean.records = {};
+    if (raw.records && typeof raw.records === "object" && !Array.isArray(raw.records)) {
+      for (const [id, value] of Object.entries(raw.records)) {
+        const record = sanitizeRecord(value);
+        if (record && FISH.some((fish) => fish.id === id)) clean.records[id] = record;
+      }
+    }
     clean.hold = Array.isArray(raw.hold)
-      ? raw.hold
-          .filter((entry) => entry && typeof entry.id === "string" && Number.isFinite(entry.price))
-          .slice(-120)
+      ? raw.hold.map(sanitizeCatch).filter(Boolean).slice(-120)
       : [];
-    if (raw.lastCatch && typeof raw.lastCatch.name === "string") {
-      clean.lastCatch = raw.lastCatch;
-      if (!clean.discovered.includes(raw.lastCatch.id)) clean.discovered.push(raw.lastCatch.id);
+    const lastCatch = sanitizeCatch(raw.lastCatch);
+    if (lastCatch) {
+      clean.lastCatch = lastCatch;
+      if (!clean.discovered.includes(lastCatch.id) && FISH.some((fish) => fish.id === lastCatch.id)) {
+        clean.discovered.push(lastCatch.id);
+      }
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+    } catch {
+      /* перезапись необязательна: игра работает и с исправленным объектом в памяти */
     }
   } catch {
     localStorage.removeItem(STORAGE_KEY);
