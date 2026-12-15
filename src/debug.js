@@ -19,8 +19,14 @@ function createProbe() {
     meter: app.game.meter,
     accuracy: app.game.accuracy,
     depth: app.game.depth,
-    tension: app.game.tension,
-    reelProgress: app.game.reelProgress,
+    fight: app.game.fight
+      ? {
+          progress: app.game.fight.progress,
+          fishY: app.game.fight.fishY,
+          zoneY: app.game.fight.zoneY,
+          zoneH: app.game.fight.zoneH
+        }
+      : null,
     score: app.save.score,
     coins: app.save.coins,
     caught: app.save.totalCaught,

@@ -43,12 +43,11 @@ export function doAction() {
   } else if (app.game.phase === "bite") {
     app.game.phase = "reeling";
     app.game.fish = createFish(app.game.depth);
-    app.game.tension = 22;
-    app.game.reelProgress = 12;
-    app.game.fightTime = 0;
+    app.game.fight = null;
     app.game.shake = 0.16;
     spawnParticles(app.game.hookX, app.game.hookY, "#d9f3e9", 12, true);
     app.sound.play("cast");
+    showToast("Удерживай рыбу в зоне поимки!");
   }
 }
 

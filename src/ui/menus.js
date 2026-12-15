@@ -16,7 +16,7 @@ export function openPause() {
   app.game.mode = "paused";
   app.game.inputHeld = false;
   openModal(
-    `<h2 id="modalTitle">Пауза</h2><p>Рыбалка, погода и натяжение лески остановлены.</p><div class="modal-actions"><button class="primary" type="button" data-resume>ПРОДОЛЖИТЬ</button><button type="button" data-shop>СНАСТИ</button><button class="danger" type="button" data-restart>ПЕРЕЗАПУСК</button></div>`,
+    `<h2 id="modalTitle">Пауза</h2><p>Рыбалка, погода и время суток остановлены.</p><div class="modal-actions"><button class="primary" type="button" data-resume>ПРОДОЛЖИТЬ</button><button type="button" data-shop>СНАСТИ</button><button class="danger" type="button" data-restart>ПЕРЕЗАПУСК</button></div>`,
     "pause",
     "playing"
   );

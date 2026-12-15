@@ -2,6 +2,7 @@ import { FISH, MUTATIONS, RARITIES } from "../data.js";
 import { app } from "../core/context.js";
 import { random } from "../core/random.js";
 import { currentWeather } from "./weather.js";
+import { currentTimeOfDay } from "./time-of-day.js";
 
 /**
  * Возвращает максимальную глубину, доступную текущему удилищу.
@@ -43,6 +44,7 @@ export function buildCatch(species, depth) {
     rarity: species.rarity,
     rarityName: rarity.name,
     weight,
+    max: species.max,
     points,
     mutation: mutation.id,
     mutationName: mutation.name,
@@ -63,17 +65,28 @@ export function buildCatch(species, depth) {
 export function createFish(depth) {
   const location = app.save.location;
   const weather = currentWeather();
+  const phase = currentTimeOfDay().id;
   const candidates = FISH.filter(
-    (fish) => fish.location === location && !fish.legendary && fish.minDepth <= depth
+    (fish) =>
+      fish.location === location &&
+      !fish.legendary &&
+      fish.minDepth <= depth &&
+      (!fish.time || fish.time === phase)
   );
   const available = candidates.length
     ? candidates
-    : FISH.filter((fish) => fish.location === location && !fish.legendary && fish.minDepth === 0);
+    : FISH.filter(
+        (fish) =>
+          fish.location === location &&
+          !fish.legendary &&
+          fish.minDepth === 0 &&
+          (!fish.time || fish.time === phase)
+      );
   const kingBonus = weather.fish.includes("king") ? 3.5 : 1;
   if (location === 2 && depth >= 96 && random() < (0.025 + app.save.upgrades.lure * 0.01) * kingBonus) {
     return buildCatch(FISH.find((fish) => fish.legendary), depth);
   }
-  const weights = { common: 58, uncommon: 25, rare: 10, epic: 3.5 };
+  const weights = { common: 58, uncommon: 25, rare: 10, epic: 3.5, mythic: 0.9 };
   const weightFor = (fish) =>
     (weights[fish.rarity] + (fish.rarity === "common" ? 0 : app.save.upgrades.lure * 1.4)) *
     (weather.fish.includes(fish.id) ? 5 : 1);

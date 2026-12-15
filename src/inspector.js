@@ -103,6 +103,16 @@ weather.fish.includes(fish.id) ? 5 : 1;`,
   app.ui.modal.innerHTML = html;
   app.ui.modal.dataset.kind = kind;
   app.ui.modalBackdrop.hidden = false;
+}`,
+  updateFight: `function updateFight(dt) {
+  // Зона игрока: удержание поднимает, отпускание опускает
+  if (app.game.inputHeld) fight.zoneY -= liftSpeed * dt;
+  else fight.zoneY += 0.55 * dt;
+  // Рыба тонет и делает случайные рывки
+  fight.fishVel += (random() < 0.5 ? -1 : 1) * power;
+  // Прогресс растёт, пока рыба внутри зоны
+  if (inside) fight.progress += fillRate * dt;
+  else fight.progress -= decayRate * dt;
 }`
 };
 
@@ -122,7 +132,8 @@ const SOURCES = {
   toggleSound: "src/ui/input.js",
   openPause: "src/ui/menus.js",
   openRestart: "src/ui/menus.js",
-  openModal: "src/ui/modal.js"
+  openModal: "src/ui/modal.js",
+  updateFight: "src/game/reeling.js"
 };
 
 /**

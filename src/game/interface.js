@@ -33,8 +33,8 @@ export function phaseText() {
     waiting: ["ЖДЁМ КЛЁВ", "Смотри на поплавок. При знаке ! нажми действие."],
     bite: ["ПОДСЕЧЬ!", "Клёв! Нажми действие, пока рыба не ушла."],
     reeling: [
-      app.game.inputHeld ? "ТЯНЕМ ЛЕСКУ" : "УДЕРЖИВАТЬ ДЛЯ ПОДТЯЖКИ",
-      "Удерживай для подтяжки, отпускай при высоком натяжении."
+      app.game.inputHeld ? "ЗОНА ПОДНИМАЕТСЯ" : "УДЕРЖИВАЙ ДЛЯ ПОДЪЁМА",
+      "Держи рыбу в зелёной зоне: удерживай, чтобы поднять её, отпускай, чтобы опустить."
     ],
     caught: ["УЛОВ НА БОРТУ", "Награда уже добавлена в садок и статистику."]
   };
@@ -66,8 +66,8 @@ export function updateInterface(force = false) {
   app.ui.pause.disabled = app.game.mode === "title" || app.game.mode === "victory";
   app.ui.sound.textContent = app.sound.enabled ? "ЗВУК: ДА" : "ЗВУК: НЕТ";
   app.ui.sound.setAttribute("aria-pressed", String(app.sound.enabled));
-  app.ui.phase.textContent = app.game.phase === "reeling"
-    ? `НАТЯЖЕНИЕ ${Math.round(app.game.tension)}%`
+  app.ui.phase.textContent = app.game.phase === "reeling" && app.game.fight
+    ? `ВЫВАЖИВАНИЕ ${Math.round(app.game.fight.progress * 100)}%`
     : "ПРОБЕЛ / КЛИК — ДЕЙСТВИЕ";
   if (force) {
     locationButtons();

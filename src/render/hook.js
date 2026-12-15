@@ -59,6 +59,45 @@ export function drawBar(x, y, w, h, value, color, label) {
 }
 
 /**
+ * Рисует шкалу схватки в стиле Fisch.
+ * Вертикальная дорожка: зона поимки игрока (держит — поднимается) и метка рыбы,
+ * которая тонет и рвётся из стороны в сторону; снизу — прогресс поимки.
+ */
+export function drawFightBar() {
+  const fight = app.game.fight;
+  const fish = app.game.fish;
+  const trackX = 26;
+  const trackY = 78;
+  const trackH = 168;
+  const trackW = 12;
+
+  // Панель и дорожка.
+  rect(4, trackY - 16, 62, trackH + 46, "rgba(9,19,31,0.9)");
+  rect(trackX - 2, trackY - 2, trackW + 4, trackH + 4, "#09131f");
+  rect(trackX, trackY, trackW, trackH, "#1c3542");
+
+  // Зона поимки.
+  const zoneTop = trackY + fight.zoneY * trackH;
+  const zoneHeight = fight.zoneH * trackH;
+  rect(trackX - 1, zoneTop - 1, trackW + 2, zoneHeight + 2, "#0f2c28");
+  rect(trackX, zoneTop, trackW, zoneHeight, "#70d6a5");
+  rect(trackX, zoneTop, trackW, 2, "#d9f3e9");
+
+  // Метка рыбы на шкале.
+  const fishY = trackY + fight.fishY * trackH;
+  const inside = fight.fishY >= fight.zoneY && fight.fishY <= fight.zoneY + fight.zoneH;
+  drawFish(fish, trackX + trackW / 2, fishY, 0.42, fight.fishVel > 0.05 ? -1 : 1);
+
+  // Прогресс поимки под дорожкой.
+  rect(trackX - 2, trackY + trackH + 8, trackW + 4, 8, "#09131f");
+  rect(trackX, trackY + trackH + 10, trackW, 4, "#263b46");
+  rect(trackX, trackY + trackH + 10, trackW * clamp(fight.progress, 0, 1), 4, inside ? "#ffd166" : "#ef6f6c");
+
+  text("ВЫВАЖИВАНИЕ", trackX + 5, trackY - 10, 6, "#e8f1df", "center");
+  text(`${Math.round(fight.progress * 100)}%`, trackX + 5, trackY + trackH + 24, 7, "#ffd166", "center");
+}
+
+/**
  * Рисует интерфейс прямо на игровом Canvas: шкалу, глубину и состояние вываживания.
  */
 export function drawGameplayUI() {
@@ -89,11 +128,8 @@ export function drawGameplayUI() {
     text("!", app.game.hookX, app.game.hookY - 30 - pulse * 3, 22, "#ffd166", "center");
     text("ПОДСЕЧЬ", app.game.hookX, app.game.hookY - 42, 8, "#e8f1df", "center");
   }
-  if (app.game.phase === "reeling") {
-    rect(87, 219, 306, 42, "rgba(9,19,31,0.9)");
-    drawBar(100, 233, 125, 7, app.game.reelProgress, "#70d6a5", "ПОДТЯЖКА");
-    drawBar(253, 233, 125, 7, app.game.tension, app.game.tension > 82 ? "#ef6f6c" : "#ffd166", "НАТЯЖЕНИЕ");
-    rect(354, 229, 2, 15, "#e8f1df");
+  if (app.game.phase === "reeling" && app.game.fight) {
+    drawFightBar();
   }
   if (app.game.phase === "caught" && app.game.fish) {
     text(

@@ -48,6 +48,5 @@ export function resetFishing() {
   app.game.hookY = 86;
   app.game.inputHeld = false;
   app.game.accuracy = 0;
-  app.game.tension = 20;
-  app.game.reelProgress = 10;
+  app.game.fight = null;
 }

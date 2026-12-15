@@ -16,7 +16,7 @@ export function freshSave() {
     bestWeight: 0,
     unlocked: [true, false, false],
     location: 0,
-    upgrades: { rod: 0, reel: 0, line: 0, lure: 0 },
+    upgrades: Object.fromEntries(UPGRADES.map((upgrade) => [upgrade.id, 0])),
     discovered: [],
     records: {},
     lastCatch: null,

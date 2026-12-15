@@ -2,13 +2,13 @@
 export const WEATHERS = [
   { id: "clear", location: 0, name: "Ясно", description: "Обычные шансы на все виды", fish: [] },
   { id: "rain", location: 0, name: "Дождь", description: "Чаще клюют скумбрия и лаврак", fish: ["mackerel", "bass"] },
-  { id: "cold", location: 0, name: "Холодный туман", description: "Чаще клюют камбала и лаврак", fish: ["flounder", "bass"] },
+  { id: "cold", location: 0, name: "Холодный туман", description: "Чаще клюют камбала, лаврак и стерлядь", fish: ["flounder", "bass", "sturgeon"] },
   { id: "clear", location: 1, name: "Ясно", description: "Обычные шансы на все виды", fish: [] },
   { id: "bloom", location: 1, name: "Цветение рифа", description: "Чаще клюют клоун, попугай и скат", fish: ["clown", "parrot", "ray"] },
   { id: "rain", location: 1, name: "Тропический ливень", description: "Чаще клюёт жёлтопёрый тунец", fish: ["tuna"] },
   { id: "clear", location: 2, name: "Ясно", description: "Обычные шансы на все виды", fish: [] },
   { id: "aurora", location: 2, name: "Северное сияние", description: "Чаще клюют удильщик и Король глубин", fish: ["lantern", "king"] },
-  { id: "storm", location: 2, name: "Глубокий шторм", description: "Чаще клюют хаулиодия и ремнетел", fish: ["fang", "oar"] }
+  { id: "storm", location: 2, name: "Глубокий шторм", description: "Чаще клюют хаулиодия, ремнетел и гоблиновая акула", fish: ["fang", "oar", "goblin"] }
 ];
 
 /**
@@ -48,7 +48,8 @@ export const RARITIES = {
   uncommon: { name: "Необычная", color: "#70d6a5", multiplier: 1.6 },
   rare: { name: "Редкая", color: "#59c3c3", multiplier: 2.7 },
   epic: { name: "Эпическая", color: "#c595e8", multiplier: 4.5 },
-  legendary: { name: "Легендарная", color: "#ffd166", multiplier: 8 }
+  legendary: { name: "Легендарная", color: "#ffd166", multiplier: 8 },
+  mythic: { name: "Мифическая", color: "#ff8a5c", multiplier: 13 }
 };
 
 export const MUTATIONS = [
@@ -71,14 +72,33 @@ export const FISH = [
   { id: "lantern", location: 2, name: "Светящийся удильщик", rarity: "uncommon", minDepth: 0, min: 1, max: 5, base: 105, difficulty: 1.2, color: "#7fa49f", shape: 4 },
   { id: "fang", location: 2, name: "Клыкастая хаулиодия", rarity: "rare", minDepth: 24, min: 2, max: 9, base: 190, difficulty: 1.6, color: "#7986a3", shape: 0 },
   { id: "oar", location: 2, name: "Ремнетел-змеевик", rarity: "epic", minDepth: 52, min: 8, max: 35, base: 310, difficulty: 1.85, color: "#bd7081", shape: 5 },
-  { id: "king", location: 2, name: "Король глубин", rarity: "legendary", minDepth: 96, min: 35, max: 95, base: 700, difficulty: 2.05, color: "#e0b85e", shape: 4, legendary: true }
+  { id: "king", location: 2, name: "Король глубин", rarity: "legendary", minDepth: 96, min: 35, max: 95, base: 700, difficulty: 2.05, color: "#e0b85e", shape: 4, legendary: true },
+  { id: "anchovy", location: 0, name: "Европейская анчоус", rarity: "common", minDepth: 5, min: 0.05, max: 0.4, base: 16, difficulty: 0.55, color: "#a9c3d4", shape: 0 },
+  { id: "goby", location: 0, name: "Песчаная бычок-песочник", rarity: "uncommon", minDepth: 8, min: 0.1, max: 0.9, base: 48, difficulty: 0.9, color: "#c2a37e", shape: 2 },
+  { id: "seahorse", location: 0, name: "Морской конёк", rarity: "rare", minDepth: 20, min: 0.05, max: 0.25, base: 120, difficulty: 1.15, color: "#d9a05e", shape: 4 },
+  { id: "moonjelly", location: 0, name: "Лунная медуза", rarity: "uncommon", minDepth: 15, min: 0.4, max: 2.2, base: 66, difficulty: 0.95, color: "#c9d8e8", shape: 3, time: "night" },
+  { id: "sturgeon", location: 0, name: "Стерлядь-великан", rarity: "epic", minDepth: 55, min: 8, max: 32, base: 265, difficulty: 1.7, color: "#8fa3a8", shape: 1, time: "night" },
+  { id: "butterfly", location: 1, name: "Рыба-бабочка", rarity: "common", minDepth: 5, min: 0.2, max: 1.2, base: 46, difficulty: 0.8, color: "#e8c95c", shape: 2 },
+  { id: "surgeon", location: 1, name: "Палеточный хирург", rarity: "uncommon", minDepth: 12, min: 0.5, max: 2.6, base: 82, difficulty: 1.05, color: "#4f7fc4", shape: 1 },
+  { id: "seadragon", location: 1, name: "Иглохвостый конёк", rarity: "rare", minDepth: 28, min: 0.1, max: 0.6, base: 165, difficulty: 1.4, color: "#c98f5e", shape: 4 },
+  { id: "napoleon", location: 1, name: "Рыба-наполеон", rarity: "epic", minDepth: 42, min: 10, max: 45, base: 330, difficulty: 1.8, color: "#6fa08f", shape: 2 },
+  { id: "moray", location: 1, name: "Пятнистая мурена", rarity: "epic", minDepth: 55, min: 4, max: 18, base: 355, difficulty: 1.9, color: "#7d9a58", shape: 5, time: "night" },
+  { id: "leafy", location: 1, name: "Морской дракон", rarity: "mythic", minDepth: 30, min: 0.1, max: 0.5, base: 980, difficulty: 2.3, color: "#8fce9a", shape: 4, time: "night" },
+  { id: "barreleye", location: 2, name: "Рыба-стеклохвост", rarity: "rare", minDepth: 10, min: 0.2, max: 1.4, base: 210, difficulty: 1.5, color: "#7d9bb0", shape: 0 },
+  { id: "viperfish", location: 2, name: "Гадюкозубая хаулиодия", rarity: "uncommon", minDepth: 15, min: 0.3, max: 2.4, base: 130, difficulty: 1.35, color: "#5e6f92", shape: 0, time: "night" },
+  { id: "gulper", location: 2, name: "Рыба-пеликан", rarity: "epic", minDepth: 40, min: 2, max: 12, base: 360, difficulty: 1.95, color: "#4a3f5e", shape: 0 },
+  { id: "coffin", location: 2, name: "Рыба-гроб", rarity: "rare", minDepth: 28, min: 1, max: 6, base: 230, difficulty: 1.6, color: "#6b5a4e", shape: 2 },
+  { id: "goblin", location: 2, name: "Гоблиновая акула", rarity: "epic", minDepth: 60, min: 15, max: 60, base: 430, difficulty: 2.1, color: "#8e7f9e", shape: 1, time: "night" },
+  { id: "squid", location: 2, name: "Колоссальный кальмар", rarity: "mythic", minDepth: 70, min: 60, max: 220, base: 1250, difficulty: 2.5, color: "#c4698e", shape: 5, time: "night" }
 ];
 
 export const UPGRADES = [
-  { id: "rod", name: "Карбоновое удилище", description: "+10 м предельной глубины и +12 кг прочности", max: 5, baseCost: 140 },
-  { id: "reel", name: "Морская катушка", description: "Быстрее вываживание рыбы", max: 5, baseCost: 160 },
-  { id: "line", name: "Плетёная леска", description: "Медленнее растёт натяжение, быстрее спадает", max: 5, baseCost: 150 },
-  { id: "lure", name: "Сияющая приманка", description: "Быстрее клёв и выше шанс редкой мутации", max: 5, baseCost: 180 }
+  { id: "rod", name: "Карбоновое удилище", description: "+10 м предельной глубины и +12 кг прочности", max: 7, baseCost: 140 },
+  { id: "reel", name: "Морская катушка", description: "Больше зона поимки на шкале вываживания", max: 7, baseCost: 160 },
+  { id: "line", name: "Плетёная леска", description: "Рыба медленнее сбивает прогресс вываживания", max: 7, baseCost: 150 },
+  { id: "lure", name: "Сияющая приманка", description: "Быстрее клёв и выше шанс редкой мутации", max: 7, baseCost: 180 },
+  { id: "hook", name: "Острый крючок", description: "Быстрее заполняется шкала поимки", max: 7, baseCost: 210 },
+  { id: "boat", name: "Прочная лодка", description: "Рыба дёргается слабее и дольше устаёт", max: 5, baseCost: 280 }
 ];
 
 /**

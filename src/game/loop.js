@@ -5,7 +5,8 @@ import { resetFishing, spawnParticles } from "./feedback.js";
 import { changeWeather } from "./weather.js";
 import { advanceTimeOfDay } from "./time-of-day.js";
 import { maxDepth } from "./fish.js";
-import { loseFish, landFish, showVictory } from "./game-flow.js";
+import { loseFish, showVictory } from "./game-flow.js";
+import { startFight, updateFight } from "./reeling.js";
 import { render } from "../render/index.js";
 
 const STEP = 1 / 60;
@@ -98,25 +99,8 @@ export function update(dt) {
     app.game.biteWindow -= dt;
     if (app.game.biteWindow <= 0) loseFish("Рыба ушла с приманкой");
   } else if (app.game.phase === "reeling") {
-    const fish = app.game.fish;
-    app.game.fightTime += dt;
-    const capacity = 18 + app.save.upgrades.rod * 12;
-    const overload = Math.max(0, fish.weight - capacity) / Math.max(1, capacity);
-    if (app.game.inputHeld) {
-      app.game.tension += (17 + fish.difficulty * 10 + overload * 20 - app.save.upgrades.line * 1.5) * dt;
-      let speed = 16 + app.save.upgrades.reel * 3.2 - fish.difficulty * 2.3;
-      if (app.game.tension > 82) speed *= 0.5;
-      app.game.reelProgress += speed * dt;
-    } else {
-      app.game.tension -= (25 + app.save.upgrades.line * 3.2) * dt;
-      app.game.reelProgress -= (1.1 + fish.difficulty * 1.3) * dt;
-    }
-    app.game.tension = clamp(app.game.tension, 0, 105);
-    app.game.reelProgress = clamp(app.game.reelProgress, 0, 100);
-    app.game.hookY = 86 + (1 - app.game.reelProgress / 100) * (app.game.depth / maxDepth()) * 145;
-    if (app.game.tension >= 100) loseFish("Леска порвалась от натяжения");
-    else if (app.game.reelProgress >= 100) landFish();
-    else if (app.game.fightTime > 3 && app.game.reelProgress <= 0) loseFish("Рыба сорвалась с крючка");
+    if (!app.game.fight) startFight();
+    updateFight(dt);
   } else if (app.game.phase === "caught") {
     app.game.catchTime -= dt;
     if (app.game.catchTime <= 0) {
